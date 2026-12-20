@@ -130,4 +130,13 @@ window.addEventListener('load', () => {
   }
 });
 </script>
+<script id="zpp-switch-pwa">
+window.addEventListener('load', () => {
+  const dock = document.getElementById('zpp-dock');
+  if (!dock || document.getElementById('zpp-btn-to-carnet')) return;
+  const isLoc = /^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname);
+  const url = isLoc ? `http://${location.hostname}:8888/multitool.html` : 'https://github.io';
+  dock.insertAdjacentHTML('beforeend', `<a id="zpp-btn-to-carnet" href="${url}" target="_blank" rel="noopener" style="padding:4px 10px;border-radius:6px;background:#7c3aed;color:#fff;text-decoration:none;font-weight:700">📒 Carnet Zoé ZE40</a>`);
+});
+</script>
 </body></html>
