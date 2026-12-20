@@ -107,4 +107,27 @@ document.getElementById("bsavek").onclick=async()=>{
   ["k_abrp_key","k_abrp_tok","k_en_id","k_en_sec"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("kbox").style.display="none"; sync();
 }; if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js"); upd(); sync();
-</script></body></html>
+</script><script id="zpp-unified-bar">
+window.zppEnv = function(m) {
+  document.querySelectorAll('.zpp-b').forEach(b => b.style.opacity = b.dataset.m === m ? '1' : '0.55');
+  document.body.style.maxWidth = (m === 'iphone') ? '390px' : '100%';
+  document.body.style.margin = (m === 'iphone') ? '0 auto' : '0';
+  window._zppOffline = (m === 'offline');
+  const st = document.getElementById('zpp-st');
+  if (st) st.textContent = {mac:'💻 Mac Local',iphone:'📱 Simulateur iPhone (390px)',web:'🌐 Site Web Cloud',offline:'✈️ Hors-Ligne (PWA)'}[m];
+};
+window.zppRefresh = async function() {
+  try {
+    if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k);
+  } catch(_) {}
+  location.href = location.pathname + '?v=' + Date.now();
+};
+window.addEventListener('load', () => {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=' + Date.now()).catch(()=>{});
+  if (!document.getElementById('zpp-dock')) {
+    document.body.insertAdjacentHTML('afterbegin', `<div id="zpp-dock" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 12px;background:#0f172a;border-bottom:1px solid #1e293b;color:#f8fafc;font-size:12px;font-family:-apple-system,sans-serif"><b>🎛️ Environnement unique :</b><button class="zpp-b" data-m="mac" onclick="zppEnv('mac')" style="padding:4px 9px;border-radius:6px;background:#2563eb;color:#fff;border:0;font-weight:700">💻 Mac</button><button class="zpp-b" data-m="iphone" onclick="zppEnv('iphone')" style="padding:4px 9px;border-radius:6px;background:#0284c7;color:#fff;border:0;font-weight:700">📱 iPhone</button><button class="zpp-b" data-m="web" onclick="zppEnv('web')" style="padding:4px 9px;border-radius:6px;background:#4f46e5;color:#fff;border:0;font-weight:700">🌐 Web</button><button class="zpp-b" data-m="offline" onclick="zppEnv('offline')" style="padding:4px 9px;border-radius:6px;background:#d97706;color:#fff;border:0;font-weight:700">✈️ Hors-Ligne</button><button onclick="zppRefresh()" style="padding:4px 9px;border-radius:6px;background:#059669;color:#fff;border:0;font-weight:700">🔄 Actualiser</button><span id="zpp-st" style="margin-left:auto;color:#38bdf8;font-weight:700">${navigator.onLine?'🟢 En ligne':'✈️ Hors-ligne'}</span></div>`);
+  }
+});
+</script>
+</body></html>
