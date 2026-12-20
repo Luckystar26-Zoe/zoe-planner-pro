@@ -107,14 +107,21 @@ document.getElementById("bsavek").onclick=async()=>{
   ["k_abrp_key","k_abrp_tok","k_en_id","k_en_sec"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("kbox").style.display="none"; sync();
 }; if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js"); upd(); sync();
-</script><script id="zpp-unified-bar">
+</script><style id="zpp-mobile-clean">
+@media(max-width:768px){
+  #zpp-dock b, #zpp-dock .zpp-b{display:none!important}
+  #zpp-dock{padding:5px 8px!important;gap:6px!important}
+  body{overflow-x:hidden!important}
+  *{max-width:100vw;box-sizing:border-box}
+}
+</style>
+<script id="zpp-unified-bar">
 window.zppEnv = function(m) {
   document.querySelectorAll('.zpp-b').forEach(b => b.style.opacity = b.dataset.m === m ? '1' : '0.55');
   document.body.style.maxWidth = (m === 'iphone') ? '390px' : '100%';
   document.body.style.margin = (m === 'iphone') ? '0 auto' : '0';
-  window._zppOffline = (m === 'offline');
   const st = document.getElementById('zpp-st');
-  if (st) st.textContent = {mac:'💻 Mac Local',iphone:'📱 Simulateur iPhone (390px)',web:'🌐 Site Web Cloud',offline:'✈️ Hors-Ligne (PWA)'}[m];
+  if (st) st.textContent = {mac:'💻 Mac',iphone:'📱 iPhone',web:'🌐 Web',offline:'✈️ Hors-ligne'}[m];
 };
 window.zppRefresh = async function() {
   try {
@@ -126,17 +133,10 @@ window.zppRefresh = async function() {
 window.addEventListener('load', () => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=' + Date.now()).catch(()=>{});
   if (!document.getElementById('zpp-dock')) {
-    document.body.insertAdjacentHTML('afterbegin', `<div id="zpp-dock" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 12px;background:#0f172a;border-bottom:1px solid #1e293b;color:#f8fafc;font-size:12px;font-family:-apple-system,sans-serif"><b>🎛️ Environnement unique :</b><button class="zpp-b" data-m="mac" onclick="zppEnv('mac')" style="padding:4px 9px;border-radius:6px;background:#2563eb;color:#fff;border:0;font-weight:700">💻 Mac</button><button class="zpp-b" data-m="iphone" onclick="zppEnv('iphone')" style="padding:4px 9px;border-radius:6px;background:#0284c7;color:#fff;border:0;font-weight:700">📱 iPhone</button><button class="zpp-b" data-m="web" onclick="zppEnv('web')" style="padding:4px 9px;border-radius:6px;background:#4f46e5;color:#fff;border:0;font-weight:700">🌐 Web</button><button class="zpp-b" data-m="offline" onclick="zppEnv('offline')" style="padding:4px 9px;border-radius:6px;background:#d97706;color:#fff;border:0;font-weight:700">✈️ Hors-Ligne</button><button onclick="zppRefresh()" style="padding:4px 9px;border-radius:6px;background:#059669;color:#fff;border:0;font-weight:700">🔄 Actualiser</button><span id="zpp-st" style="margin-left:auto;color:#38bdf8;font-weight:700">${navigator.onLine?'🟢 En ligne':'✈️ Hors-ligne'}</span></div>`);
+    const isLoc = /^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname);
+    const cUrl = isLoc ? `http://${location.hostname}:8888/multitool.html` : 'https://github.io';
+    document.body.insertAdjacentHTML('afterbegin', `<div id="zpp-dock" style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:#0f172a;border-bottom:1px solid #1e293b;color:#f8fafc;font-size:12px"><b>🎛️ Mode :</b><button class="zpp-b" data-m="mac" onclick="zppEnv('mac')" style="padding:3px 8px;border-radius:6px;background:#2563eb;color:#fff;border:0">💻 Mac</button><button class="zpp-b" data-m="iphone" onclick="zppEnv('iphone')" style="padding:3px 8px;border-radius:6px;background:#0284c7;color:#fff;border:0">📱 iPhone</button><button onclick="zppRefresh()" style="padding:4px 9px;border-radius:6px;background:#059669;color:#fff;border:0;font-weight:700">🔄</button><a href="${cUrl}" style="padding:4px 9px;border-radius:6px;background:#7c3aed;color:#fff;text-decoration:none;font-weight:700">📒 Carnet</a><span id="zpp-st" style="margin-left:auto;color:#38bdf8;font-weight:700">${navigator.onLine?'🟢 En ligne':'✈️ Hors-ligne'}</span></div>`);
   }
-});
-</script>
-<script id="zpp-switch-pwa">
-window.addEventListener('load', () => {
-  const dock = document.getElementById('zpp-dock');
-  if (!dock || document.getElementById('zpp-btn-to-carnet')) return;
-  const isLoc = /^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname);
-  const url = isLoc ? `http://${location.hostname}:8888/multitool.html` : 'https://github.io';
-  dock.insertAdjacentHTML('beforeend', `<a id="zpp-btn-to-carnet" href="${url}" target="_blank" rel="noopener" style="padding:4px 10px;border-radius:6px;background:#7c3aed;color:#fff;text-decoration:none;font-weight:700">📒 Carnet Zoé ZE40</a>`);
 });
 </script>
 </body></html>
