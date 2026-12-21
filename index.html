@@ -53,7 +53,7 @@
   <table><thead><tr><th>Étape</th><th>GPS</th><th>Réseau</th></tr></thead><tbody id="tb"></tbody></table>
 </div>
 <script>
-const CAP=33.2, HOME={n:"Domicile (Châteauneuf)",lat:45.2355,lon:4.9655,r:.15,net:"Domicile"};
+const CAP=33.2, HOME={n:"▶ DOMICILE",lat:45.2355,lon:4.9655,r:.15,net:"Domicile"};
 const T={
   dole:{km:275,s:[{n:"Lidl Tignieu",lat:45.73642,lon:5.18895,r:.18,net:"Lidl Plus"},{n:"Sowatt Ambérieu",lat:45.97585,lon:5.3441,r:.30,net:"Sowatt"},{n:"Plug Inn Montagnat",lat:46.1711,lon:5.2839,r:.351,net:"Super Partners"},{n:"Powerdot Poligny",lat:46.8382,lon:5.7061,r:.336,net:"Powerdot"},{n:"Plug Inn Dole",lat:47.07856,lon:5.47482,r:.351,net:"Super Partners"}]},
   oraison:{km:268,s:[{n:"St-Vallier / Sarras",lat:45.1786,lon:4.8152,r:.351,net:"Super Partners"},{n:"Montélimar",lat:44.5448,lon:4.7495,r:.30,net:"Sowatt"},{n:"Carpentras",lat:44.0584,lon:5.0592,r:.351,net:"Super Partners"},{n:"Apt",lat:43.8885,lon:5.5012,r:.351,net:"Super Partners"},{n:"Manosque",lat:43.8214,lon:5.7962,r:.336,net:"Powerdot"},{n:"Oraison Cible",lat:43.9165,lon:5.9125,r:.351,net:"Super Partners"}]},
@@ -177,5 +177,11 @@ window.ZPP_CARNET_TRIPS = [["Trajet 1 — Plug Inn Fast Charge Montagnat • 144
   setInterval(fillSel, 400);
 })();
 </script>
-<script id="zpp-live-tlm">(function(){if(location.hash.startsWith("#abrp=")){const[k,t]=decodeURIComponent(location.hash.slice(6)).split("|");if(k&&t){localStorage.setItem("abrp_api_key",k);localStorage.setItem("abrp_user_token",t);history.replaceState(null,"",location.pathname)}}const p=async()=>{const k=localStorage.getItem("abrp_api_key"),t=localStorage.getItem("abrp_user_token");if(!k||!t)return;try{const d=(await(await fetch("https://api.iternio.com/1/tlm/get_telemetry?api_key="+encodeURIComponent(k)+"&token="+encodeURIComponent(t))).json())?.result?.tlm,st=document.getElementById("zpp-st");if(d&&st)st.textContent=`🔋 ${Math.round(d.soc||0)}% · SOH ${d.soh||"?"}% · ${Math.round(d.power||0)}kW`}catch(_){}};setInterval(p,15000);setTimeout(p,1000)})();</script>
+<script id="zpp-live-tlm">
+(function(){
+  if(location.hash.startsWith('#abrp=')){const[k,t]=decodeURIComponent(location.hash.slice(6)).split('|');if(k&&t){localStorage.setItem('abrp_api_key',k);localStorage.setItem('abrp_user_token',t);history.replaceState(null,'',location.pathname);}}
+  const p=async()=>{const k=localStorage.getItem('abrp_api_key'),t=localStorage.getItem('abrp_user_token');if(!k||!t)return;try{const r=await fetch('https://iternio.com,{headers:{'Authorization':'APIKEY '+k}});const d=(await r.json())?.result?.tlm,st=document.getElementById('zpp-st');if(d&&d.soc!=null&&st){const soc=Math.round(d.soc);st.textContent=`🔋 ${soc}% · SOH ${d.soh||81}% · ${Math.round(d.power||0)}kW`;const rng=document.querySelector('input[type="range"]');if(rng&&!rng.dataset.userTouched){rng.value=soc;rng.dispatchEvent(new Event('input'));}}}catch(_){}};
+  setInterval(p,15000);setTimeout(p,800);
+})();
+</script>
 </body></html>
