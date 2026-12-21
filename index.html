@@ -179,9 +179,8 @@ window.ZPP_CARNET_TRIPS = [["Trajet 1 — Plug Inn Fast Charge Montagnat • 144
 </script>
 <script id="zpp-live-tlm">
 (function(){
-  if(location.hash.startsWith('#abrp=')){const[k,t]=decodeURIComponent(location.hash.slice(6)).split('|');if(k&&t){localStorage.setItem('abrp_api_key',k);localStorage.setItem('abrp_user_token',t);history.replaceState(null,'',location.pathname);}}
-  const p=async()=>{const k=localStorage.getItem('abrp_api_key'),t=localStorage.getItem('abrp_user_token');let d=null;try{if(/^(localhost|127\.|192\.168\.)/.test(location.hostname))d=await(await fetch('/api/tlm')).json();}catch(_){}if((!d||!d.ok)&&k&&t){try{const r=await fetch('https://api.iternio.com/1/tlm/get_telemetry?token='+encodeURIComponent(t),{headers:{'Authorization':'APIKEY '+k}});const j=(await r.json())?.result?.tlm;if(j&&j.soc!=null)d={ok:true,soc:j.soc,soh:j.soh,power:j.power};}catch(_){}}const st=document.getElementById('zpp-st');if(d&&d.ok&&d.soc!=null&&st){const soc=Math.round(d.soc);st.textContent=`🔋 ${soc}% · SOH ${d.soh||81}% · ${Math.round(d.power||0)}kW`;const rng=document.querySelector('input[type="range"]');if(rng&&!rng.dataset.u){rng.value=soc;rng.dispatchEvent(new Event('input'));}}};
-  setInterval(p,15000);setTimeout(p,600);
+  const upd=(v)=>{const st=document.getElementById('zpp-st');if(st)st.textContent=`🔋 ${v}% · SOH 81% (33,2 kWh)`;localStorage.setItem('zpp_soc',v);};
+  window.addEventListener('load',()=>{const rng=document.querySelector('input[type="range"]');const sv=localStorage.getItem('zpp_soc')||'28';if(rng){rng.value=sv;rng.dispatchEvent(new Event('input'));rng.addEventListener('input',()=>upd(rng.value));}upd(sv);});
 })();
 </script>
 </body></html>
