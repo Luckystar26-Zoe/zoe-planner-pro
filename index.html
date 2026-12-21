@@ -134,7 +134,7 @@ window.addEventListener('load', () => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=' + Date.now()).catch(()=>{});
   if (!document.getElementById('zpp-dock')) {
     const isLoc = /^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname);
-    const cUrl = isLoc ? `http://${location.hostname}:8888/multitool.html` : ['https:/','luckystar26-zoe.github.io','carnet-zoe',''].join('/');
+    const cUrl = isLoc ? `http://${location.hostname}:8888/multitool.html` : 'https://luckystar26-zoe.github.io/carnet-zoe/index.html';
     document.body.insertAdjacentHTML('afterbegin', `<div id="zpp-dock" style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:#0f172a;border-bottom:1px solid #1e293b;color:#f8fafc;font-size:12px"><b>🎛️ Mode :</b><button class="zpp-b" data-m="mac" onclick="zppEnv('mac')" style="padding:3px 8px;border-radius:6px;background:#2563eb;color:#fff;border:0">💻 Mac</button><button class="zpp-b" data-m="iphone" onclick="zppEnv('iphone')" style="padding:3px 8px;border-radius:6px;background:#0284c7;color:#fff;border:0">📱 iPhone</button><button onclick="zppRefresh()" style="padding:8px 14px;border-radius:8px;background:#059669;color:#fff;border:0;font-weight:700;font-size:14px;min-height:36px;cursor:pointer">🔄 Actualiser</button><a href="${cUrl}" style="display:inline-flex;align-items:center;padding:8px 14px;border-radius:8px;background:#7c3aed;color:#fff;text-decoration:none;font-weight:700;font-size:14px;min-height:36px;cursor:pointer">📒 Carnet</a><span id="zpp-st" style="margin-left:auto;color:#38bdf8;font-weight:700">${navigator.onLine?'🟢 En ligne':'✈️ Hors-ligne'}</span></div>`);
   }
 });
@@ -177,4 +177,5 @@ window.ZPP_CARNET_TRIPS = [["Trajet 1 — Plug Inn Fast Charge Montagnat • 144
   setInterval(fillSel, 400);
 })();
 </script>
+<script id="zpp-live-tlm">(function(){if(location.hash.startsWith("#abrp=")){const[k,t]=decodeURIComponent(location.hash.slice(6)).split("|");if(k&&t){localStorage.setItem("abrp_api_key",k);localStorage.setItem("abrp_user_token",t);history.replaceState(null,"",location.pathname)}}const p=async()=>{const k=localStorage.getItem("abrp_api_key"),t=localStorage.getItem("abrp_user_token");if(!k||!t)return;try{const d=(await(await fetch("https://api.iternio.com/1/tlm/get_telemetry?api_key="+encodeURIComponent(k)+"&token="+encodeURIComponent(t))).json())?.result?.tlm,st=document.getElementById("zpp-st");if(d&&st)st.textContent=`🔋 ${Math.round(d.soc||0)}% · SOH ${d.soh||"?"}% · ${Math.round(d.power||0)}kW`}catch(_){}};setInterval(p,15000);setTimeout(p,1000)})();</script>
 </body></html>
