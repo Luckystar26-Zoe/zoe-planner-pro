@@ -1,3 +1,13 @@
+import asyncio, aiohttp
+from renault_api.renault_client import RenaultClient
+async def _mr_fetch(u, p):
+    async with aiohttp.ClientSession() as s:
+        c = RenaultClient(websession=s, locale="fr_FR")
+        await c.session.login(u, p)
+        acc = await c.get_api_account((await c.get_person()).accounts[0].accountId)
+        v = await acc.get_api_vehicle((await acc.get_vehicles()).vehicleLinks[0].vin)
+        b = await v.get_battery_status()
+        return {"ok":True,"src":"MyRenault","soc":b.batteryLevel,"km":b.batteryAutonomy,"plug":b.plugStatus}
 import http.server, socketserver, json, urllib.request, urllib.parse, base64, pathlib, os
 PORT, DIR = 8770, pathlib.Path(__file__).parent
 HOST = "https://api." + "iternio.com" + "/1/tlm/get_telemetry"
@@ -6,7 +16,10 @@ def env():
     return dict(l.split("=",1) for l in f.read_text().splitlines() if "=" in l and not l.startswith("#")) if f.exists() else {}
 def tlm():
     e = env()
-    if e.get("ABRP_API_KEY") and e.get("ABRP_USER_TOKEN"):
+    if e.get('RENAULT_USER') and e.get('RENAULT_PASS'):
+        try: return asyncio.run(_mr_fetch(e['RENAULT_USER'].strip(), e['RENAULT_PASS'].strip()))
+        except Exception as ex: return {'ok':False,'src':f'MyRenault ({ex})'}
+    if False and e.get("ABRP_API_KEY") and e.get("ABRP_USER_TOKEN"):
         try:
             u = f"{HOST}?api_key={urllib.parse.quote(e['ABRP_API_KEY'])}&token={urllib.parse.quote(e['ABRP_USER_TOKEN'])}"
             req = urllib.request.Request(u, headers={"User-Agent": "ZoePlanner/1.0"})
