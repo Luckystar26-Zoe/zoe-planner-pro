@@ -57,10 +57,17 @@ document.getElementById('b-teu').href = loc ? `http://${location.hostname}:8888/
 let TRIPS = [], zMap, zLayer;
 async function ref(){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k);}catch(_){}location.href=location.pathname+'?v='+Date.now();}
 function updSoc(v){document.getElementById('sv').textContent=v;document.getElementById('st').textContent=`🔋 ${v}% · SOH 81%`;localStorage.setItem('zpp_soc',v);calc();}
+function getSteps(t){
+  if (Array.isArray(t.steps)) return t.steps;
+  if (Array.isArray(t.waypoints)) return t.waypoints.map(w => [w.km ?? 0, w.gps || '', w.action || w.type || '', w.name || w.lieu || '']);
+  if (Array.isArray(t.stops)) return t.stops.map(w => [w.km ?? 0, w.gps || '', w.action || w.type || '', w.name || w.lieu || '']);
+  return [];
+}
 function calc(){
   const t = TRIPS[document.getElementById('sel').value] || TRIPS[0]; if(!t) return;
+  const steps = getSteps(t);
   const mult = document.getElementById('ar').checked ? 2 : 1;
-  const baseKm = parseFloat((t.steps[t.steps.length-1]||['0'])[0]) || 0;
+  const baseKm = parseFloat((steps[steps.length-1]||['0'])[0]) || parseFloat(t.km || 0) || 0;
   const km = Math.round(baseKm * mult);
   const kwh = +(km * Number(document.getElementById('wh').value) / 1000).toFixed(1);
   const disp = +(33.2 * (Number(document.getElementById('soc').value) - 20) / 100).toFixed(1);
@@ -70,16 +77,20 @@ function calc(){
   document.getElementById('k-kwh').textContent = kwh + ' kWh';
   document.getElementById('k-add').textContent = '+' + add + ' kWh';
   document.getElementById('k-eur').textContent = eur + ' €';
-  document.getElementById('tb').innerHTML = t.steps.map(s=>`<tr><td>${s[0]}</td><td>${s[3]||s[2]}</td><td>${s[2]}</td></tr>`).join('');
+  document.getElementById('tb').innerHTML = steps.map(s=>`<tr><td>${s[0]}</td><td>${s[3]||s[2]}</td><td>${s[2]}</td></tr>`).join('');
 }
 async function loadTrips(){
   try {
     const r = await fetch(H_GH + '/carnet.html?v=' + Date.now());
     const txt = await r.text();
     const m = txt.match(/<script id="zdata" type="application\/json">([\s\S]*?)<\/script>/);
-    if (m) { TRIPS = JSON.parse(m[1]).trips || []; localStorage.setItem('zpp_trips_cache', JSON.stringify(TRIPS)); }
+    if (m) {
+      const raw = JSON.parse(m[1]);
+      TRIPS = Array.isArray(raw) ? raw : (raw.trips || raw.trajets || []);
+      localStorage.setItem('zpp_trips_cache', JSON.stringify(TRIPS));
+    }
   } catch(_) { TRIPS = JSON.parse(localStorage.getItem('zpp_trips_cache') || '[]'); }
-  document.getElementById('sel').innerHTML = TRIPS.map((t,i)=>`<option value="${i}">${t.t}</option>`).join('');
+  document.getElementById('sel').innerHTML = TRIPS.map((t,i)=>`<option value="${i}">${t.t || t.title || t.nom || ('Trajet '+(i+1))}</option>`).join('');
   calc();
 }
 function initMap(){
