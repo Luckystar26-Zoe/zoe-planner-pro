@@ -37,7 +37,7 @@ const T10_11=[
 ];
 let TRIPS=[],zMap,zLayer;
 async function ref(){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k);}catch(_){}location.href=location.pathname+'?v='+Date.now();}
-function updSoc(v){document.getElementById('sv').textContent=v;document.getElementById('st').textContent=`🔋 ${v}% · SOH 81%`;localStorage.setItem('zpp_soc',v);calc();}
+function updSoc(v){document.getElementById('sv').textContent=v;(document.getElementById('st')||document.getElementById('zoe-nav-st')||{}).textContent=`🔋 ${v}% · SOH 81%`;localStorage.setItem('zpp_soc',v);calc();}
 function getSteps(t){if(!t)return[];const arr=t.steps||t.aller||t.etapes||Object.values(t).find(v=>Array.isArray(v)&&v.length>1)||[];return arr.map(w=>Array.isArray(w)?w:[w.km??w.d??0,w.gps||'',w.action||'',w.name||w.lieu||'']);}
 function getTitle(t,i){return typeof t==='string'?t:(t.t||t.title||t.nom||Object.values(t).find(v=>typeof v==='string'&&v.length>3)||('Trajet '+(i+1)));}
 function calc(){
