@@ -68,7 +68,7 @@ async function planFree(){
   try{
     const g=await(await fetch(H_NOM+encodeURIComponent(q))).json();if(!g.length){out.textContent='❌ Introuvable.';return;}
     const dLat=+g[0].lat,dLon=+g[0].lon,rt=await(await fetch(`${H_OSR}${dLon},${dLat}?overview=full&geometries=geojson`)).json(),route=rt.routes?.[0];if(!route){out.textContent='❌ Aucun tracé.';return;}
-    zLayer.clearLayers();const coords=route.geometry.coordinates.map(c=>[c[1],c[0]]);L.polyline(coords,{color:'#10b981',weight:5}).addTo(zLayer);L.marker([45.2355,4.9655]).bindPopup('▶ DOMICILE').addTo(zLayer);L.marker([dLat,dLon]).bindPopup('🏁 '+q).addTo(zLayer);zMap.fitBounds(L.latLngBounds(coords),{padding:[20,20]});
+    zLayer.clearLayers();const coords=route.geometry.coordinates.map(c=>[c[1],c[0]]);L.polyline(coords,{color:'#0284c7',weight:5}).addTo(zLayer);L.marker([45.2355,4.9655]).bindPopup('▶ DOMICILE').addTo(zLayer);L.marker([dLat,dLon]).bindPopup('🏁 '+q).addTo(zLayer);zMap.fitBounds(L.latLngBounds(coords),{padding:[20,20]});
     const km=Math.round(route.distance/1000),kwh=+(km*Number(document.getElementById('wh').value)/1000).toFixed(1);let html=`<b>Tracé : ${km} km · ~${kwh} kWh</b><br>`;
     for(let i=1;i<=Math.floor(km/75);i++){const pt=coords[Math.floor(coords.length*(i*75/km))],w=encodeURIComponent(`within_distance(geo_point_borne, geom'POINT(${pt[1]} ${pt[0]})', 6km) AND puiss_max>=18`),irve=await(await fetch(H_IRV+w)).json(),rec=irve.results?.[0];if(rec){L.circleMarker([rec.geo_point_borne.lat,rec.geo_point_borne.lon],{radius:7,color:'#38bdf8'}).bindPopup(`⚡ ${rec.n_station} (${rec.puiss_max} kW)`).addTo(zLayer);html+=`• Palier ${i*75} km : <b>${rec.n_station}</b> (${rec.ad_station}, ${rec.puiss_max} kW AC)<br>`;}}
     out.innerHTML=html;
