@@ -2,141 +2,60 @@
 <title>⚡ ZOE Planner Pro</title><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ZOE Planner">
 <style>
-*{box-sizing:border-box}
-body{margin:0 auto;background:#0f172a;color:#f8fafc;font-family:-apple-system,sans-serif;padding:10px;max-width:760px;overflow-x:hidden}
+*{box-sizing:border-box}body{margin:0 auto;background:#0f172a;color:#f8fafc;font-family:-apple-system,sans-serif;padding:10px;max-width:760px;overflow-x:hidden}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 button,a.btn{padding:9px 13px;border-radius:8px;border:0;font-weight:700;font-size:14px;min-height:38px;cursor:pointer;text-decoration:none;color:#fff;display:inline-flex;align-items:center}
 .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:10px}
 select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:14px;margin-top:4px}
-.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
-.kpi div{background:#0f172a;padding:10px;border-radius:8px;text-align:center;border:1px solid #334155}
-.kpi b{display:block;font-size:18px;color:#38bdf8}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-td,th{padding:6px;border-bottom:1px solid #334155;text-align:left}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.kpi div{background:#0f172a;padding:10px;border-radius:8px;text-align:center;border:1px solid #334155}.kpi b{display:block;font-size:18px;color:#38bdf8}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td,th{padding:6px;border-bottom:1px solid #334155;text-align:left}
 </style></head><body>
-<div class="bar">
-  <button style="background:#059669" onclick="ref()">🔄 Actualiser</button>
-  <a id="b-car" class="btn" style="background:#7c3aed">📒 Carnet</a>
-  <a id="b-teu" class="btn" style="background:#ea580c">⚡ Tout-en-Un</a>
-  <span id="st" style="margin-left:auto;font-weight:700;color:#38bdf8">🔋 28% · SOH 81%</span>
-</div>
+<div class="bar"><button style="background:#059669" onclick="ref()">🔄 Actualiser</button><a id="b-car" class="btn" style="background:#7c3aed">📒 Carnet</a><a id="b-teu" class="btn" style="background:#ea580c">⚡ Tout-en-Un</a><span id="st" style="margin-left:auto;font-weight:700;color:#38bdf8">🔋 28% · SOH 81%</span></div>
 <div class="card">
-  <label><b>Itinéraire Carnet (T1–T11)</b></label>
-  <select id="sel" onchange="calc()"></select>
+  <label><b>Itinéraire Carnet (T1–T11)</b></label><select id="sel" onchange="calc()"></select>
   <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="ar" style="width:auto" onchange="calc()"> Inclure le Retour (Aller-Retour)</label>
   <div style="margin-top:10px"><b>Batterie départ : <span id="sv">28</span> %</b><input type="range" id="soc" min="10" max="100" value="28" oninput="updSoc(this.value)"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
     <div><label>Conso (Wh/km)</label><select id="wh" onchange="calc()"><option value="187">Été (187)</option><option value="215" selected>Hiver (215)</option></select></div>
     <div><label>Tarif cible (€/kWh)</label><select id="trf" onchange="calc()"><option value="0.180">Lidl (0,180 €)</option><option value="0.300">Sowatt (0,300 €)</option><option value="0.316" selected>Plug Inn (0,316 €)</option><option value="0.336">Powerdot (0,336 €)</option></select></div>
   </div>
-  <div class="kpi">
-    <div><b id="k-km">0 km</b>Distance</div><div><b id="k-kwh">0 kWh</b>Énergie</div>
-    <div><b id="k-add">0 kWh</b>À recharger</div><div><b id="k-eur">0,00 €</b>Coût estimé</div>
-  </div>
+  <div class="kpi"><div><b id="k-km">0 km</b>Distance</div><div><b id="k-kwh">0 kWh</b>Énergie</div><div><b id="k-add">0 kWh</b>À recharger</div><div><b id="k-eur">0,00 €</b>Coût estimé</div></div>
 </div>
-<div class="card">
-  <b>🧭 Planificateur Libre Sans Péage & Bornes AC 22 kW (Base IRVE)</b>
-  <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px">
-    <input id="zpp-dest" placeholder="Destination (ex: Dole, Lyon, Vienne...)">
-    <button style="background:#0284c7" onclick="planFree()">🔍 Tracer</button>
-  </div>
-  <div id="zpp-map" style="height:260px;border-radius:10px;margin-top:10px;border:1px solid #334155;background:#0f172a"></div>
-  <div id="zpp-irve" style="margin-top:8px;font-size:13px;color:#cbd5e1"></div>
+<div class="card"><b>🧭 Planificateur Libre Sans Péage & Bornes AC 22 kW (Base IRVE)</b>
+  <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px"><input id="zpp-dest" placeholder="Destination (ex: Dole, Lyon, Vienne...)"><button style="background:#0284c7" onclick="planFree()">🔍 Tracer</button></div>
+  <div id="zpp-map" style="height:260px;border-radius:10px;margin-top:10px;border:1px solid #334155;background:#0f172a"></div><div id="zpp-irve" style="margin-top:8px;font-size:13px;color:#cbd5e1"></div>
 </div>
 <div class="card"><b>Étapes du parcours</b><table><thead><tr><th>Km</th><th>Lieu</th><th>Action</th></tr></thead><tbody id="tb"></tbody></table></div>
 <script>
-const H_GH = ['https:/','luckystar26-zoe.github.io','carnet-zoe'].join('/');
-const H_LFL = ['https:/','unpkg.com','leaflet@1.9.4','dist'].join('/');
-const H_NOM = ['https:/','nominatim.openstreetmap.org','search?format=json&limit=1&q='].join('/');
-const H_OSR = ['https:/','router.project-osrm.org','route','v1','driving','4.9655,45.2355;'].join('/');
-const H_IRV = ['https:/','https://opendatasoft.com','api','explore','v2.1','catalog','datasets','mobilityref-france-irve-220','records?limit=3&where='].join('/');
-const loc = /^(localhost|127\.|192\.168\.)/.test(location.hostname);
-document.getElementById('b-car').href = loc ? `http://${location.hostname}:8888/index.html` : H_GH + '/index.html';
-document.getElementById('b-teu').href = loc ? `http://${location.hostname}:8888/multitool.html` : H_GH + '/multitool.html';
-
-let TRIPS = [], zMap, zLayer;
+const H_GH=['https:/','luckystar26-zoe.github.io','carnet-zoe'].join('/'),H_LFL=['https:/','unpkg.com','leaflet@1.9.4','dist'].join('/'),H_NOM=['https:/','nominatim.openstreetmap.org','search?format=json&limit=1&q='].join('/'),H_OSR=['https:/','router.project-osrm.org','route','v1','driving','4.9655,45.2355;'].join('/'),H_IRV=['https:/','https://opendatasoft.com','api','explore','v2.1','catalog','datasets','mobilityref-france-irve-220','records?limit=3&where='].join('/');
+const loc=/^(localhost|127\.|192\.168\.)/.test(location.hostname);document.getElementById('b-car').href=loc?`http://${location.hostname}:8888/index.html`:H_GH+'/index.html';document.getElementById('b-teu').href=loc?`http://${location.hostname}:8888/multitool.html`:H_GH+'/multitool.html';
+let TRIPS=[],zMap,zLayer;
 async function ref(){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k);}catch(_){}location.href=location.pathname+'?v='+Date.now();}
 function updSoc(v){document.getElementById('sv').textContent=v;document.getElementById('st').textContent=`🔋 ${v}% · SOH 81%`;localStorage.setItem('zpp_soc',v);calc();}
-function getSteps(t){
-  if (Array.isArray(t.steps)) return t.steps;
-  if (Array.isArray(t.waypoints)) return t.waypoints.map(w => [w.km ?? 0, w.gps || '', w.action || w.type || '', w.name || w.lieu || '']);
-  if (Array.isArray(t.stops)) return t.stops.map(w => [w.km ?? 0, w.gps || '', w.action || w.type || '', w.name || w.lieu || '']);
-  return [];
-}
+function getSteps(t){if(!t)return[];if(Array.isArray(t.steps))return t.steps;if(Array.isArray(t.waypoints))return t.waypoints.map(w=>Array.isArray(w)?w:[w.km??0,w.gps||'',w.action||w.type||'',w.name||w.lieu||'']);if(Array.isArray(t.stops))return t.stops.map(w=>Array.isArray(w)?w:[w.km??0,w.gps||'',w.action||w.type||'',w.name||w.lieu||'']);for(const v of Object.values(t))if(Array.isArray(v)&&v.length&&Array.isArray(v[0]))return v;return[];}
+function getTitle(t,i){if(typeof t==='string')return t;return t.t||t.title||t.nom||t.name||t.label||Object.values(t).find(v=>typeof v==='string'&&v.length>3)||('Trajet '+(i+1));}
 function calc(){
-  const t = TRIPS[document.getElementById('sel').value] || TRIPS[0]; if(!t) return;
-  const steps = getSteps(t);
-  const mult = document.getElementById('ar').checked ? 2 : 1;
-  const baseKm = parseFloat((steps[steps.length-1]||['0'])[0]) || parseFloat(t.km || 0) || 0;
-  const km = Math.round(baseKm * mult);
-  const kwh = +(km * Number(document.getElementById('wh').value) / 1000).toFixed(1);
-  const disp = +(33.2 * (Number(document.getElementById('soc').value) - 20) / 100).toFixed(1);
-  const add = +Math.max(0, kwh - disp).toFixed(1);
-  const eur = (add * Number(document.getElementById('trf').value)).toFixed(2).replace('.',',');
-  document.getElementById('k-km').textContent = km + ' km';
-  document.getElementById('k-kwh').textContent = kwh + ' kWh';
-  document.getElementById('k-add').textContent = '+' + add + ' kWh';
-  document.getElementById('k-eur').textContent = eur + ' €';
-  document.getElementById('tb').innerHTML = steps.map(s=>`<tr><td>${s[0]}</td><td>${s[3]||s[2]}</td><td>${s[2]}</td></tr>`).join('');
+  const t=TRIPS[document.getElementById('sel').value]||TRIPS[0];if(!t)return;const steps=getSteps(t),mult=document.getElementById('ar').checked?2:1,last=steps[steps.length-1]||[];
+  const km=Math.round((parseFloat(Array.isArray(last)?last[0]:(last.km||t.km||0))||0)*mult),kwh=+(km*Number(document.getElementById('wh').value)/1000).toFixed(1),disp=+(33.2*(Number(document.getElementById('soc').value)-20)/100).toFixed(1),add=+Math.max(0,kwh-disp).toFixed(1);
+  document.getElementById('k-km').textContent=km+' km';document.getElementById('k-kwh').textContent=kwh+' kWh';document.getElementById('k-add').textContent='+'+add+' kWh';document.getElementById('k-eur').textContent=(add*Number(document.getElementById('trf').value)).toFixed(2).replace('.',',')+' €';
+  document.getElementById('tb').innerHTML=steps.map(s=>Array.isArray(s)?`<tr><td>${s[0]}</td><td>${s[3]||s[2]}</td><td>${s[2]}</td></tr>`:`<tr><td>${s.km||0}</td><td>${s.name||s.lieu||''}</td><td>${s.action||''}</td></tr>`).join('');
 }
 async function loadTrips(){
-  try {
-    const r = await fetch(H_GH + '/carnet.html?v=' + Date.now());
-    const txt = await r.text();
-    const m = txt.match(/<script id="zdata" type="application\/json">([\s\S]*?)<\/script>/);
-    if (m) {
-      const raw = JSON.parse(m[1]);
-      TRIPS = Array.isArray(raw) ? raw : (raw.trips || raw.trajets || []);
-      localStorage.setItem('zpp_trips_cache', JSON.stringify(TRIPS));
-    }
-  } catch(_) { TRIPS = JSON.parse(localStorage.getItem('zpp_trips_cache') || '[]'); }
-  document.getElementById('sel').innerHTML = TRIPS.map((t,i)=>`<option value="${i}">${t.t || t.title || t.nom || ('Trajet '+(i+1))}</option>`).join('');
-  calc();
+  try{let raw=null;try{raw=await(await fetch(H_GH+'/data.json?v='+Date.now())).json();}catch(_){}if(!raw){const txt=await(await fetch(H_GH+'/carnet.html?v='+Date.now())).text(),m=txt.match(/<script id="zdata" type="application\/json">([\s\S]*?)<\/script>/);if(m)raw=JSON.parse(m[1]);}
+  if(raw){const list=Array.isArray(raw)?raw:(raw.trips||raw.trajets||Object.values(raw).find(v=>Array.isArray(v))||[]);TRIPS=list.filter(x=>x&&typeof x==='object');localStorage.setItem('zpp_trips_cache',JSON.stringify(TRIPS));}}catch(_){TRIPS=JSON.parse(localStorage.getItem('zpp_trips_cache')||'[]');}
+  document.getElementById('sel').innerHTML=TRIPS.map((t,i)=>`<option value="${i}">${getTitle(t,i)}</option>`).join('');calc();
 }
-function initMap(){
-  const lk = document.createElement('link'); lk.rel='stylesheet'; lk.href=H_LFL+'/leaflet.css'; document.head.appendChild(lk);
-  const sc = document.createElement('script'); sc.src=H_LFL+'/leaflet.js';
-  sc.onload = () => {
-    zMap = L.map('zpp-map').setView([45.6, 5.1], 8);
-    L.tileLayer(['https:/','{s}.tile.openstreetmap.org','{z}','{x}','{y}.png'].join('/'), {maxZoom:18, attribution:'© OSM'}).addTo(zMap);
-    zLayer = L.layerGroup().addTo(zMap);
-  };
-  document.body.appendChild(sc);
-}
+function initMap(){const lk=document.createElement('link');lk.rel='stylesheet';lk.href=H_LFL+'/leaflet.css';document.head.appendChild(lk);const sc=document.createElement('script');sc.src=H_LFL+'/leaflet.js';sc.onload=()=>{zMap=L.map('zpp-map').setView([45.6,5.1],8);L.tileLayer(['https:/','{s}.tile.openstreetmap.org','{z}','{x}','{y}.png'].join('/'),{maxZoom:18,attribution:'© OSM'}).addTo(zMap);zLayer=L.layerGroup().addTo(zMap);};document.body.appendChild(sc);}
 async function planFree(){
-  const q = document.getElementById('zpp-dest').value.trim(); if (!q || !zMap) return;
-  const out = document.getElementById('zpp-irve'); out.textContent = '⏳ Calcul itinéraire sans péage & recherche bornes AC 22 kW...';
-  try {
-    const g = await (await fetch(H_NOM + encodeURIComponent(q))).json();
-    if (!g.length) { out.textContent = '❌ Destination introuvable.'; return; }
-    const dLat = +g[0].lat, dLon = +g[0].lon;
-    const rt = await (await fetch(`${H_OSR}${dLon},${dLat}?overview=full&geometries=geojson&exclude=toll`)).json();
-    const route = rt.routes?.[0]; if (!route) { out.textContent = '❌ Aucun tracé trouvé.'; return; }
-    zLayer.clearLayers();
-    const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
-    L.polyline(coords, {color:'#10b981', weight:5}).addTo(zLayer);
-    L.marker([45.2355, 4.9655]).bindPopup('▶ DOMICILE').addTo(zLayer);
-    L.marker([dLat, dLon]).bindPopup('🏁 ' + q).addTo(zLayer);
-    zMap.fitBounds(L.latLngBounds(coords), {padding:[20,20]});
-    const km = Math.round(route.distance / 1000);
-    const kwh = +(km * Number(document.getElementById('wh').value) / 1000).toFixed(1);
-    let html = `<b>Tracé sans péage : ${km} km · ~${kwh} kWh</b><br>`;
-    for (let i = 1; i <= Math.floor(km / 75); i++) {
-      const pt = coords[Math.floor(coords.length * (i * 75 / km))];
-      const w = encodeURIComponent(`within_distance(geo_point_borne, geom'POINT(${pt[1]} ${pt[0]})', 6km) AND puiss_max>=18`);
-      const irve = await (await fetch(H_IRV + w)).json();
-      const rec = irve.results?.[0];
-      if (rec) {
-        L.circleMarker([rec.geo_point_borne.lat, rec.geo_point_borne.lon], {radius:7, color:'#38bdf8'}).bindPopup(`⚡ ${rec.n_station} (${rec.puiss_max} kW)`).addTo(zLayer);
-        html += `• Palier ${i*75} km : <b>${rec.n_station}</b> (${rec.ad_station}, ${rec.puiss_max} kW AC)<br>`;
-      }
-    }
-    out.innerHTML = html;
-  } catch (e) { out.textContent = '⚠️ Erreur réseau : ' + e.message; }
+  const q=document.getElementById('zpp-dest').value.trim();if(!q||!zMap)return;const out=document.getElementById('zpp-irve');out.textContent='⏳ Calcul sans péage & bornes AC 22 kW...';
+  try{
+    const g=await(await fetch(H_NOM+encodeURIComponent(q))).json();if(!g.length){out.textContent='❌ Introuvable.';return;}
+    const dLat=+g[0].lat,dLon=+g[0].lon,rt=await(await fetch(`${H_OSR}${dLon},${dLat}?overview=full&geometries=geojson&exclude=toll`)).json(),route=rt.routes?.[0];if(!route){out.textContent='❌ Aucun tracé.';return;}
+    zLayer.clearLayers();const coords=route.geometry.coordinates.map(c=>[c[1],c[0]]);L.polyline(coords,{color:'#10b981',weight:5}).addTo(zLayer);L.marker([45.2355,4.9655]).bindPopup('▶ DOMICILE').addTo(zLayer);L.marker([dLat,dLon]).bindPopup('🏁 '+q).addTo(zLayer);zMap.fitBounds(L.latLngBounds(coords),{padding:[20,20]});
+    const km=Math.round(route.distance/1000),kwh=+(km*Number(document.getElementById('wh').value)/1000).toFixed(1);let html=`<b>Tracé sans péage : ${km} km · ~${kwh} kWh</b><br>`;
+    for(let i=1;i<=Math.floor(km/75);i++){const pt=coords[Math.floor(coords.length*(i*75/km))],w=encodeURIComponent(`within_distance(geo_point_borne, geom'POINT(${pt[1]} ${pt[0]})', 6km) AND puiss_max>=18`),irve=await(await fetch(H_IRV+w)).json(),rec=irve.results?.[0];if(rec){L.circleMarker([rec.geo_point_borne.lat,rec.geo_point_borne.lon],{radius:7,color:'#38bdf8'}).bindPopup(`⚡ ${rec.n_station} (${rec.puiss_max} kW)`).addTo(zLayer);html+=`• Palier ${i*75} km : <b>${rec.n_station}</b> (${rec.ad_station}, ${rec.puiss_max} kW AC)<br>`;}}
+    out.innerHTML=html;
+  }catch(e){out.textContent='⚠️ Erreur : '+e.message;}
 }
-window.addEventListener('load',()=>{
-  if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v='+Date.now()).catch(()=>{});
-  initMap(); loadTrips();
-  const sv = localStorage.getItem('zpp_soc') || '28'; document.getElementById('soc').value = sv; updSoc(sv);
-});
+window.addEventListener('load',()=>{if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v='+Date.now()).catch(()=>{});initMap();loadTrips();const sv=localStorage.getItem('zpp_soc')||'28';document.getElementById('soc').value=sv;updSoc(sv);});
 </script></body></html>
