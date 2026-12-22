@@ -21,7 +21,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td,th{pa
   </div>
   <div class="kpi"><div><b id="k-km">0 km</b>Distance</div><div><b id="k-kwh">0 kWh</b>Énergie</div><div><b id="k-add">0 kWh</b>À recharger</div><div><b id="k-eur">0,00 €</b>Coût estimé</div></div>
 </div>
-<div class="card"><b>🧭 Planificateur Libre Sans Péage & Bornes AC 22 kW (Base IRVE)</b>
+<div class="card"><b>🧭 Planificateur Libre & Bornes AC 22 kW (Base IRVE)</b>
   <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px"><input id="zpp-dest" placeholder="Destination (ex: Dole, Lyon, Vienne...)"><button style="background:#0284c7" onclick="planFree()">🔍 Tracer</button></div>
   <div id="zpp-map" style="height:260px;border-radius:10px;margin-top:10px;border:1px solid #334155;background:#0f172a"></div><div id="zpp-irve" style="margin-top:8px;font-size:13px;color:#cbd5e1"></div>
 </div>
@@ -32,13 +32,13 @@ const loc=/^(localhost|127\.|192\.168\.)/.test(location.hostname);document.getEl
 let TRIPS=[],zMap,zLayer;
 async function ref(){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k);}catch(_){}location.href=location.pathname+'?v='+Date.now();}
 function updSoc(v){document.getElementById('sv').textContent=v;document.getElementById('st').textContent=`🔋 ${v}% · SOH 81%`;localStorage.setItem('zpp_soc',v);calc();}
-function getSteps(t){if(!t)return[];if(Array.isArray(t.steps))return t.steps;if(Array.isArray(t.waypoints))return t.waypoints.map(w=>Array.isArray(w)?w:[w.km??0,w.gps||'',w.action||w.type||'',w.name||w.lieu||'']);if(Array.isArray(t.stops))return t.stops.map(w=>Array.isArray(w)?w:[w.km??0,w.gps||'',w.action||w.type||'',w.name||w.lieu||'']);for(const v of Object.values(t))if(Array.isArray(v)&&v.length&&Array.isArray(v[0]))return v;return[];}
+function getSteps(t){if(!t)return[];const arr=t.steps||t.aller||t.etapes||t.waypoints||t.stops||Object.values(t).find(v=>Array.isArray(v)&&v.length>1)||[];return arr.map(w=>Array.isArray(w)?w:[w.km??w.d??0,w.gps||'',w.action||w.type||w.op||'',w.name||w.lieu||w.ville||'']);}
 function getTitle(t,i){if(typeof t==='string')return t;return t.t||t.title||t.nom||t.name||t.label||Object.values(t).find(v=>typeof v==='string'&&v.length>3)||('Trajet '+(i+1));}
 function calc(){
   const t=TRIPS[document.getElementById('sel').value]||TRIPS[0];if(!t)return;const steps=getSteps(t),mult=document.getElementById('ar').checked?2:1,last=steps[steps.length-1]||[];
-  const km=Math.round((parseFloat(Array.isArray(last)?last[0]:(last.km||t.km||0))||0)*mult),kwh=+(km*Number(document.getElementById('wh').value)/1000).toFixed(1),disp=+(33.2*(Number(document.getElementById('soc').value)-20)/100).toFixed(1),add=+Math.max(0,kwh-disp).toFixed(1);
+  const km=Math.round((parseFloat(last[0]||t.km||0)||0)*mult),kwh=+(km*Number(document.getElementById('wh').value)/1000).toFixed(1),disp=+(33.2*(Number(document.getElementById('soc').value)-20)/100).toFixed(1),add=+Math.max(0,kwh-disp).toFixed(1);
   document.getElementById('k-km').textContent=km+' km';document.getElementById('k-kwh').textContent=kwh+' kWh';document.getElementById('k-add').textContent='+'+add+' kWh';document.getElementById('k-eur').textContent=(add*Number(document.getElementById('trf').value)).toFixed(2).replace('.',',')+' €';
-  document.getElementById('tb').innerHTML=steps.map(s=>Array.isArray(s)?`<tr><td>${s[0]}</td><td>${s[3]||s[2]}</td><td>${s[2]}</td></tr>`:`<tr><td>${s.km||0}</td><td>${s.name||s.lieu||''}</td><td>${s.action||''}</td></tr>`).join('');
+  document.getElementById('tb').innerHTML=steps.map(s=>`<tr><td>${s[0]}</td><td>${s[3]||s[2]}</td><td>${s[2]}</td></tr>`).join('');
 }
 async function loadTrips(){
   try{let raw=null;try{raw=await(await fetch(H_GH+'/data.json?v='+Date.now())).json();}catch(_){}if(!raw){const txt=await(await fetch(H_GH+'/carnet.html?v='+Date.now())).text(),m=txt.match(/<script id="zdata" type="application\/json">([\s\S]*?)<\/script>/);if(m)raw=JSON.parse(m[1]);}
@@ -47,12 +47,12 @@ async function loadTrips(){
 }
 function initMap(){const lk=document.createElement('link');lk.rel='stylesheet';lk.href=H_LFL+'/leaflet.css';document.head.appendChild(lk);const sc=document.createElement('script');sc.src=H_LFL+'/leaflet.js';sc.onload=()=>{zMap=L.map('zpp-map').setView([45.6,5.1],8);L.tileLayer(['https:/','{s}.tile.openstreetmap.org','{z}','{x}','{y}.png'].join('/'),{maxZoom:18,attribution:'© OSM'}).addTo(zMap);zLayer=L.layerGroup().addTo(zMap);};document.body.appendChild(sc);}
 async function planFree(){
-  const q=document.getElementById('zpp-dest').value.trim();if(!q||!zMap)return;const out=document.getElementById('zpp-irve');out.textContent='⏳ Calcul sans péage & bornes AC 22 kW...';
+  const q=document.getElementById('zpp-dest').value.trim();if(!q||!zMap)return;const out=document.getElementById('zpp-irve');out.textContent='⏳ Calcul tracé & bornes AC 22 kW...';
   try{
     const g=await(await fetch(H_NOM+encodeURIComponent(q))).json();if(!g.length){out.textContent='❌ Introuvable.';return;}
-    const dLat=+g[0].lat,dLon=+g[0].lon,rt=await(await fetch(`${H_OSR}${dLon},${dLat}?overview=full&geometries=geojson&exclude=toll`)).json(),route=rt.routes?.[0];if(!route){out.textContent='❌ Aucun tracé.';return;}
+    const dLat=+g[0].lat,dLon=+g[0].lon,rt=await(await fetch(`${H_OSR}${dLon},${dLat}?overview=full&geometries=geojson`)).json(),route=rt.routes?.[0];if(!route){out.textContent='❌ Aucun tracé.';return;}
     zLayer.clearLayers();const coords=route.geometry.coordinates.map(c=>[c[1],c[0]]);L.polyline(coords,{color:'#10b981',weight:5}).addTo(zLayer);L.marker([45.2355,4.9655]).bindPopup('▶ DOMICILE').addTo(zLayer);L.marker([dLat,dLon]).bindPopup('🏁 '+q).addTo(zLayer);zMap.fitBounds(L.latLngBounds(coords),{padding:[20,20]});
-    const km=Math.round(route.distance/1000),kwh=+(km*Number(document.getElementById('wh').value)/1000).toFixed(1);let html=`<b>Tracé sans péage : ${km} km · ~${kwh} kWh</b><br>`;
+    const km=Math.round(route.distance/1000),kwh=+(km*Number(document.getElementById('wh').value)/1000).toFixed(1);let html=`<b>Tracé : ${km} km · ~${kwh} kWh</b><br>`;
     for(let i=1;i<=Math.floor(km/75);i++){const pt=coords[Math.floor(coords.length*(i*75/km))],w=encodeURIComponent(`within_distance(geo_point_borne, geom'POINT(${pt[1]} ${pt[0]})', 6km) AND puiss_max>=18`),irve=await(await fetch(H_IRV+w)).json(),rec=irve.results?.[0];if(rec){L.circleMarker([rec.geo_point_borne.lat,rec.geo_point_borne.lon],{radius:7,color:'#38bdf8'}).bindPopup(`⚡ ${rec.n_station} (${rec.puiss_max} kW)`).addTo(zLayer);html+=`• Palier ${i*75} km : <b>${rec.n_station}</b> (${rec.ad_station}, ${rec.puiss_max} kW AC)<br>`;}}
     out.innerHTML=html;
   }catch(e){out.textContent='⚠️ Erreur : '+e.message;}
