@@ -10,7 +10,8 @@ select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #475569;b
 .kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.kpi div{background:#0f172a;padding:10px;border-radius:8px;text-align:center;border:1px solid #334155}.kpi b{display:block;font-size:18px;color:#38bdf8}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td,th{padding:6px;border-bottom:1px solid #334155;text-align:left}
 </style></head><body>
-<div class="bar"><button style="background:#059669" onclick="ref()">🔄 Actualiser</button><a id="b-car" class="btn" style="background:#7c3aed">📒 Carnet</a><a id="b-teu" class="btn" style="background:#ea580c">⚡ Tout-en-Un</a><span id="st" style="margin-left:auto;font-weight:700;color:#38bdf8">🔋 28% · SOH 81%</span></div>
+<div class="bar"><button style="background:#059669" onclick="ref()">🔄 Actualiser</button><a id="b-car" class="btn" style="background:#7c3aed">📒 Carnet</a><a id="b-teu" class="btn" style="background:#ea580c">⚡ Tout-en-Un</a><button id="b-cap" style="background:#0284c7" onclick="snap()">📸 Capture</button><span id="st" style="margin-left:auto;font-weight:700;color:#38bdf8">🔋 28% · SOH 81%</span></div>
+<div id="cap-zone">
 <div class="card">
   <label><b>Itinéraire Carnet (T1–T11)</b></label><select id="sel" onchange="calc()"></select>
   <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="ar" style="width:auto" onchange="calc()"> Inclure le Retour (Aller-Retour)</label>
@@ -26,6 +27,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td,th{pa
   <div id="zpp-map" style="height:260px;border-radius:10px;margin-top:10px;border:1px solid #334155;background:#0f172a"></div><div id="zpp-irve" style="margin-top:8px;font-size:13px;color:#cbd5e1"></div>
 </div>
 <div class="card"><b>Étapes du parcours</b><table><thead><tr><th>Km</th><th>Lieu</th><th>Action</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
 <script>
 const H_GH=['https:/','luckystar26-zoe.github.io','carnet-zoe'].join('/'),H_LFL=['https:/','unpkg.com','leaflet@1.9.4','dist'].join('/'),H_NOM=['https:/','nominatim.openstreetmap.org','search?format=json&limit=1&q='].join('/'),H_OSR=['https:/','router.project-osrm.org','route','v1','driving','4.9655,45.2355;'].join('/'),H_IRV=['https:/','https://opendatasoft.com','api','explore','v2.1','catalog','datasets','mobilityref-france-irve-220','records?limit=3&where='].join('/');
 const loc=/^(localhost|127\.|192\.168\.)/.test(location.hostname);document.getElementById('b-car').href=loc?`http://${location.hostname}:8888/index.html`:H_GH+'/index.html';document.getElementById('b-teu').href=loc?`http://${location.hostname}:8888/multitool.html`:H_GH+'/multitool.html';
@@ -36,7 +38,7 @@ const T10_11=[
 let TRIPS=[],zMap,zLayer;
 async function ref(){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k);}catch(_){}location.href=location.pathname+'?v='+Date.now();}
 function updSoc(v){document.getElementById('sv').textContent=v;document.getElementById('st').textContent=`🔋 ${v}% · SOH 81%`;localStorage.setItem('zpp_soc',v);calc();}
-function getSteps(t){if(!t)return[];const arr=t.steps||t.aller||t.etapes||Object.values(t).find(v=>Array.isArray(v)&&v.length>1)||[];return arr.map(w=>Array.isArray(w)?w:[w.km??0,w.gps||'',w.action||'',w.name||w.lieu||'']);}
+function getSteps(t){if(!t)return[];const arr=t.steps||t.aller||t.etapes||Object.values(t).find(v=>Array.isArray(v)&&v.length>1)||[];return arr.map(w=>Array.isArray(w)?w:[w.km??w.d??0,w.gps||'',w.action||'',w.name||w.lieu||'']);}
 function getTitle(t,i){return typeof t==='string'?t:(t.t||t.title||t.nom||Object.values(t).find(v=>typeof v==='string'&&v.length>3)||('Trajet '+(i+1)));}
 function calc(){
   const t=TRIPS[document.getElementById('sel').value]||TRIPS[0];if(!t)return;const steps=getSteps(t),mult=document.getElementById('ar').checked?2:1;
@@ -44,6 +46,17 @@ function calc(){
   const km=Math.round(maxKm*mult),kwh=+(km*Number(document.getElementById('wh').value)/1000).toFixed(1),disp=+(33.2*(Number(document.getElementById('soc').value)-20)/100).toFixed(1),add=+Math.max(0,kwh-disp).toFixed(1);
   document.getElementById('k-km').textContent=km+' km';document.getElementById('k-kwh').textContent=kwh+' kWh';document.getElementById('k-add').textContent='+'+add+' kWh';document.getElementById('k-eur').textContent=(add*Number(document.getElementById('trf').value)).toFixed(2).replace('.',',')+' €';
   document.getElementById('tb').innerHTML=steps.map(s=>`<tr><td>${s[0]}</td><td>${s[3]||s[2]||''}</td><td>${s[4]||s[2]||''}</td></tr>`).join('');
+}
+async function snap(){
+  const btn=document.getElementById('b-cap'),el=document.getElementById('cap-zone'),old=btn.textContent;btn.textContent='⏳ Capture...';
+  try{
+    window.scrollTo(0,0);
+    if(typeof html2canvas==='undefined'){await new Promise((res,rej)=>{const s=document.createElement('script');s.src=['https:/','cdn.jsdelivr.net','npm','html2canvas@1.4.1','dist','html2canvas.min.js'].join('/');s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+    const h=el.scrollHeight,w=el.scrollWidth;
+    const cv=await html2canvas(el,{backgroundColor:'#0f172a',scale:2,useCORS:true,scrollX:0,scrollY:0,width:w,height:h,windowWidth:w,windowHeight:h});
+    const fn='ZOE_Page_Complete_'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.png';
+    cv.toBlob(async b=>{const f=new File([b],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fn});}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;a.click();}});
+  }catch(_){window.print();}finally{btn.textContent=old;}
 }
 async function loadTrips(){
   try{const txt=await(await fetch(H_GH+'/carnet.html?v='+Date.now())).text(),m=txt.match(/<script id="zdata" type="application\/json">([\s\S]*?)<\/script>/);
