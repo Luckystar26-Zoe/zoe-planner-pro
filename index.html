@@ -60,7 +60,7 @@ async function snap(){
 }
 async function loadTrips(){
   try{const txt=await(await fetch(H_GH+'/carnet.html?v='+Date.now())).text(),m=txt.match(/<script id="zdata" type="application\/json">([\s\S]*?)<\/script>/);
-  if(m){const raw=JSON.parse(m[1]),list=(Array.isArray(raw)?raw:(raw.trips||Object.values(raw).find(v=>Array.isArray(v))||[])).filter(x=>x&&typeof x==='object');TRIPS=[...list,...T10_11];localStorage.setItem('zpp_trips_cache',JSON.stringify(TRIPS));}}catch(_){TRIPS=JSON.parse(localStorage.getItem('zpp_trips_cache')||'[]');if(!TRIPS.length)TRIPS=T10_11;}
+  if(m){const raw=JSON.parse(m[1]),list=(Array.isArray(raw)?raw:(raw.trips||Object.values(raw).find(v=>Array.isArray(v))||[])).filter(x=>x&&typeof x==='object');TRIPS=list.length>=11?list:[...list,...T10_11];localStorage.setItem('zpp_trips_cache',JSON.stringify(TRIPS));}}catch(_){TRIPS=JSON.parse(localStorage.getItem('zpp_trips_cache')||'[]');if(!TRIPS.length)TRIPS=T10_11;}
   document.getElementById('sel').innerHTML=TRIPS.map((t,i)=>`<option value="${i}">${getTitle(t,i)}</option>`).join('');calc();
 }
 function initMap(){const lk=document.createElement('link');lk.rel='stylesheet';lk.href=H_LFL+'/leaflet.css';document.head.appendChild(lk);const sc=document.createElement('script');sc.src=H_LFL+'/leaflet.js';sc.onload=()=>{zMap=L.map('zpp-map').setView([45.6,5.1],8);L.tileLayer(['https:/','{s}.tile.openstreetmap.org','{z}','{x}','{y}.png'].join('/'),{maxZoom:18,attribution:'© OSM'}).addTo(zMap);zLayer=L.layerGroup().addTo(zMap);};document.body.appendChild(sc);}
