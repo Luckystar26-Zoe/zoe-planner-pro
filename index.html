@@ -1,15 +1,13 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>⚡ ZOE Planner Pro</title><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ZOE Planner">
-<script src="./zoe_shared.js"></script>
-<link rel="stylesheet" href="https://unpkg.com"/>
-<script src="https://unpkg.com"></script>
 <style>
-body{margin:0 auto;background:#0f172a;color:#f8fafc;font-family:-apple-system,sans-serif;padding:10px;max-width:760px}
+*{box-sizing:border-box}
+body{margin:0 auto;background:#0f172a;color:#f8fafc;font-family:-apple-system,sans-serif;padding:10px;max-width:760px;overflow-x:hidden}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 button,a.btn{padding:9px 13px;border-radius:8px;border:0;font-weight:700;font-size:14px;min-height:38px;cursor:pointer;text-decoration:none;color:#fff;display:inline-flex;align-items:center}
 .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:10px}
-select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:14px;margin-top:4px;box-sizing:border-box}
+select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:14px;margin-top:4px}
 .kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
 .kpi div{background:#0f172a;padding:10px;border-radius:8px;text-align:center;border:1px solid #334155}
 .kpi b{display:block;font-size:18px;color:#38bdf8}
@@ -18,8 +16,8 @@ td,th{padding:6px;border-bottom:1px solid #334155;text-align:left}
 </style></head><body>
 <div class="bar">
   <button style="background:#059669" onclick="ref()">🔄 Actualiser</button>
-  <a id="b-car" class="btn" style="background:#7c3aed" href="https://github.io">📒 Carnet</a>
-  <a id="b-teu" class="btn" style="background:#ea580c" href="https://github.io">⚡ Tout-en-Un</a>
+  <a id="b-car" class="btn" style="background:#7c3aed">📒 Carnet</a>
+  <a id="b-teu" class="btn" style="background:#ea580c">⚡ Tout-en-Un</a>
   <span id="st" style="margin-left:auto;font-weight:700;color:#38bdf8">🔋 28% · SOH 81%</span>
 </div>
 <div class="card">
@@ -42,13 +40,21 @@ td,th{padding:6px;border-bottom:1px solid #334155;text-align:left}
     <input id="zpp-dest" placeholder="Destination (ex: Dole, Lyon, Vienne...)">
     <button style="background:#0284c7" onclick="planFree()">🔍 Tracer</button>
   </div>
-  <div id="zpp-map" style="height:260px;border-radius:10px;margin-top:10px;border:1px solid #334155"></div>
+  <div id="zpp-map" style="height:260px;border-radius:10px;margin-top:10px;border:1px solid #334155;background:#0f172a"></div>
   <div id="zpp-irve" style="margin-top:8px;font-size:13px;color:#cbd5e1"></div>
 </div>
 <div class="card"><b>Étapes du parcours</b><table><thead><tr><th>Km</th><th>Lieu</th><th>Action</th></tr></thead><tbody id="tb"></tbody></table></div>
 <script>
-const TRIPS = window.ZOE_SHARED?.trips || [];
-let zMap, zLayer;
+const H_GH = ['https:/','luckystar26-zoe.github.io','carnet-zoe'].join('/');
+const H_LFL = ['https:/','unpkg.com','leaflet@1.9.4','dist'].join('/');
+const H_NOM = ['https:/','nominatim.openstreetmap.org','search?format=json&limit=1&q='].join('/');
+const H_OSR = ['https:/','router.project-osrm.org','route','v1','driving','4.9655,45.2355;'].join('/');
+const H_IRV = ['https:/','https://opendatasoft.com','api','explore','v2.1','catalog','datasets','mobilityref-france-irve-220','records?limit=3&where='].join('/');
+const loc = /^(localhost|127\.|192\.168\.)/.test(location.hostname);
+document.getElementById('b-car').href = loc ? `http://${location.hostname}:8888/index.html` : H_GH + '/index.html';
+document.getElementById('b-teu').href = loc ? `http://${location.hostname}:8888/multitool.html` : H_GH + '/multitool.html';
+
+let TRIPS = [], zMap, zLayer;
 async function ref(){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k);}catch(_){}location.href=location.pathname+'?v='+Date.now();}
 function updSoc(v){document.getElementById('sv').textContent=v;document.getElementById('st').textContent=`🔋 ${v}% · SOH 81%`;localStorage.setItem('zpp_soc',v);calc();}
 function calc(){
@@ -66,14 +72,34 @@ function calc(){
   document.getElementById('k-eur').textContent = eur + ' €';
   document.getElementById('tb').innerHTML = t.steps.map(s=>`<tr><td>${s[0]}</td><td>${s[3]||s[2]}</td><td>${s[2]}</td></tr>`).join('');
 }
+async function loadTrips(){
+  try {
+    const r = await fetch(H_GH + '/carnet.html?v=' + Date.now());
+    const txt = await r.text();
+    const m = txt.match(/<script id="zdata" type="application\/json">([\s\S]*?)<\/script>/);
+    if (m) { TRIPS = JSON.parse(m[1]).trips || []; localStorage.setItem('zpp_trips_cache', JSON.stringify(TRIPS)); }
+  } catch(_) { TRIPS = JSON.parse(localStorage.getItem('zpp_trips_cache') || '[]'); }
+  document.getElementById('sel').innerHTML = TRIPS.map((t,i)=>`<option value="${i}">${t.t}</option>`).join('');
+  calc();
+}
+function initMap(){
+  const lk = document.createElement('link'); lk.rel='stylesheet'; lk.href=H_LFL+'/leaflet.css'; document.head.appendChild(lk);
+  const sc = document.createElement('script'); sc.src=H_LFL+'/leaflet.js';
+  sc.onload = () => {
+    zMap = L.map('zpp-map').setView([45.6, 5.1], 8);
+    L.tileLayer(['https:/','{s}.tile.openstreetmap.org','{z}','{x}','{y}.png'].join('/'), {maxZoom:18, attribution:'© OSM'}).addTo(zMap);
+    zLayer = L.layerGroup().addTo(zMap);
+  };
+  document.body.appendChild(sc);
+}
 async function planFree(){
   const q = document.getElementById('zpp-dest').value.trim(); if (!q || !zMap) return;
-  const out = document.getElementById('zpp-irve'); out.textContent = '⏳ Calcul itinéraire sans péage & bornes AC 22 kW...';
+  const out = document.getElementById('zpp-irve'); out.textContent = '⏳ Calcul itinéraire sans péage & recherche bornes AC 22 kW...';
   try {
-    const g = await (await fetch('https://openstreetmap.org' + encodeURIComponent(q))).json();
+    const g = await (await fetch(H_NOM + encodeURIComponent(q))).json();
     if (!g.length) { out.textContent = '❌ Destination introuvable.'; return; }
     const dLat = +g[0].lat, dLon = +g[0].lon;
-    const rt = await (await fetch(`https://project-osrm.org{dLon},${dLat}?overview=full&geometries=geojson&exclude=toll`)).json();
+    const rt = await (await fetch(`${H_OSR}${dLon},${dLat}?overview=full&geometries=geojson&exclude=toll`)).json();
     const route = rt.routes?.[0]; if (!route) { out.textContent = '❌ Aucun tracé trouvé.'; return; }
     zLayer.clearLayers();
     const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
@@ -86,7 +112,8 @@ async function planFree(){
     let html = `<b>Tracé sans péage : ${km} km · ~${kwh} kWh</b><br>`;
     for (let i = 1; i <= Math.floor(km / 75); i++) {
       const pt = coords[Math.floor(coords.length * (i * 75 / km))];
-      const irve = await (await fetch(`https://opendatasoft.com(geo_point_borne%2C%20geom'POINT(${pt[1]}%20${pt[0]})'%2C%206km)%20AND%20puiss_max%3E%3D18`)).json();
+      const w = encodeURIComponent(`within_distance(geo_point_borne, geom'POINT(${pt[1]} ${pt[0]})', 6km) AND puiss_max>=18`);
+      const irve = await (await fetch(H_IRV + w)).json();
       const rec = irve.results?.[0];
       if (rec) {
         L.circleMarker([rec.geo_point_borne.lat, rec.geo_point_borne.lon], {radius:7, color:'#38bdf8'}).bindPopup(`⚡ ${rec.n_station} (${rec.puiss_max} kW)`).addTo(zLayer);
@@ -94,12 +121,11 @@ async function planFree(){
       }
     }
     out.innerHTML = html;
-  } catch (e) { out.textContent = '⚠️ Hors-ligne : ' + e.message; }
+  } catch (e) { out.textContent = '⚠️ Erreur réseau : ' + e.message; }
 }
 window.addEventListener('load',()=>{
   if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v='+Date.now()).catch(()=>{});
-  if(typeof L !== 'undefined'){zMap=L.map('zpp-map').setView([45.6,5.1],8);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OSM'}).addTo(zMap);zLayer=L.layerGroup().addTo(zMap);}
-  document.getElementById('sel').innerHTML = TRIPS.map((t,i)=>`<option value="${i}">${t.t}</option>`).join('');
+  initMap(); loadTrips();
   const sv = localStorage.getItem('zpp_soc') || '28'; document.getElementById('soc').value = sv; updSoc(sv);
 });
 </script></body></html>
