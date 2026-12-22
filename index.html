@@ -10,7 +10,6 @@ select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #475569;b
 .kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.kpi div{background:#0f172a;padding:10px;border-radius:8px;text-align:center;border:1px solid #334155}.kpi b{display:block;font-size:18px;color:#38bdf8}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td,th{padding:6px;border-bottom:1px solid #334155;text-align:left}
 </style></head><body>
-<div class="bar"><button style="background:#059669" onclick="ref()">🔄 Actualiser</button><a id="b-car" class="btn" style="background:#059669">📒 Carnet</a><a id="b-teu" class="btn" style="background:#ea580c">⚡ Tout-en-Un</a><button id="b-cap" style="background:#0284c7" onclick="snap()">📸 Capture</button><span id="st" style="margin-left:auto;font-weight:700;color:#38bdf8">🔋 28% · SOH 81%</span></div>
 <div id="cap-zone">
 <div class="card">
   <label><b>Itinéraire Carnet (T1–T11)</b></label><select id="sel" onchange="calc()"></select>
