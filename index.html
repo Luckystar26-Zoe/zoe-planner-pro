@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="fr"><head>
 <meta name="theme-color" content="#0284c7">
 <link rel="manifest" href="./manifest.json?v=1798053024">
-<link rel="apple-touch-icon" sizes="512x512" href="./planner-icon.png?v=1798066966">
-<link rel="icon" type="image/png" href="./planner-icon.png?v=1798066966">
+<link rel="apple-touch-icon" sizes="512x512" href="./planner-icon.png?v=1798067157">
+<link rel="icon" type="image/png" href="./planner-icon.png?v=1798067157">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>🚀 ZOE Planner Pro</title><script src="./zoe_shared.js"></script><link rel="stylesheet" href="./zoe_theme.css">
 <style>
@@ -15,6 +15,7 @@
   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
   .kpi{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
   .kpi .v{font-size:20px;font-weight:800;color:var(--blue)}.kpi .l{font-size:11px;color:var(--muted);margin-top:2px}
+.op.sq{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:2px;border-radius:5px;background:#fff;border:1px solid #cbd5e1;vertical-align:middle;margin-right:5px}.op.sq img{width:18px;height:18px;object-fit:contain}
 </style></head><body><div class="wrap">
   <div class="card"><div class="grid">
     <div class="fld"><div class="lbl-row" style="justify-content:flex-start"><span>Itinéraires certifiés</span><label class="ar-lbl"><input id="ar" type="checkbox" style="width:15px;height:15px;margin:0;accent-color:#38bdf8" onchange="upd()"> Aller / Retour</label></div><select id="trip" onchange="upd()"><option value="t1">Trajet 1 — Plug Inn Fast Charge Montagnat • 144 km</option><option value="t2">Trajet 2 — Plug Inn Fast Charge Villefranche-sur-Saône • 136 km</option><option value="t3">Trajet 3 — Plug Inn Fast Charge Saulieu • 329 km</option><option value="t4">Trajet 4 — Atlante Le Chapeau Rouge Issoire • 204 km</option><option value="t5">Trajet 5 — Steven Montbéliard • 390 km</option><option value="t6">Trajet 6 — Vivien Champvert • 273 km</option><option value="t7">Trajet 7 — Chrichri Cusset • 221 km</option><option value="t8">Trajet 8 — Gilou Pouzac • 619 km</option><option value="t9">Trajet 9 — Plug Inn Fast Charge Dole • 275 km</option><option value="t10">Trajet 10 — Oraison (04700) (268 km)</option><option value="t11">Trajet 11 — Saint-Porchaire (17250) (597 km)</option></select></div>
@@ -46,7 +47,7 @@ function upd(){
     let bdg=i===0?`<span style="color:var(--blue)">Départ : ${Math.round(cur)}%</span>`:'';
     if(i>0){const col=arr>=15?'var(--green)':(arr>=10?'var(--amber)':'var(--blue)'),tag=arr>=15?`🟢 Arrivée ~${arr}%`:(arr>=10?`🟡 Entame réserve ~${arr}%`:`🔋 Secours OBD ~${arr}%`);cur=Math.max(5,arr);
       if(nextSeg>0&&(cur-nextUsePct)<15&&!s.pause_only&&!/tesla/i.test(s.r)){const tgt=Math.min(90,Math.max(cur+15,nextUsePct+17)),add=((tgt-cur)/100)*33.2,mins=Math.max(5,Math.round((add/18.5)*60));plan.push(`<b>${s.n}</b> (km ${s.k}) : recharger <b>${cur}% → ${tgt}%</b> (+${add.toFixed(1).replace('.',',')} kWh · ~${mins} min)`);bdg=`<span style="color:${col}">${tag}</span><br><span style="color:var(--blue);font-weight:800">🔌 Recharge recommandée (hors réserve) : ${cur}% → ${tgt}% (+${add.toFixed(1).replace('.',',')} kWh · ~${mins} min)</span>`;cur=tgt;}else bdg=`<span style="color:${col}">${tag}</span>`;}
-    rows+=`<tr><td><b>${s.k} km</b></td><td><b>${s.n}</b><br><small style="color:var(--muted)">${s.r}</small></td><td>${bdg}</td></tr>`;
+    rows+=`<tr><td><b>${s.k} km</b></td><td><b>${s.n}</b><br><small style="color:var(--muted)">${fmtStore(s.r)}</small></td><td>${bdg}</td></tr>`;
   }
   document.getElementById('tb').innerHTML=rows;const v=document.getElementById('verdict');
   v.innerHTML=plan.length===0?`✅ <span style="color:var(--green)">Trajet réalisable sans entamer la réserve</span> depuis <b>${soc0}% OBD</b> — Arrivée sereine estimée à <b>${Math.round(cur)}%</b> (marge confort ≥ 15%, SOH 81%).`:`🔌 <span style="color:var(--blue)">Planification des recharges pour éviter la réserve (&lt; 15%) :</span><br>• ${plan.join('<br>• ')}<br>→ Arrivée finale estimée à <b>${Math.round(cur)}%</b> (hors réserve).`;
