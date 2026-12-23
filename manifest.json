@@ -5,14 +5,13 @@
   "start_url": "/zoe-planner-pro/",
   "scope": "/zoe-planner-pro/",
   "display": "standalone",
-  "background_color": "#0f172a",
+  "background_color": "#0284c7",
   "theme_color": "#0284c7",
   "icons": [
     {
-      "src": "./icon.png?v=1798052587",
+      "src": "./planner-icon.png?v=1798053024",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ],
   "share_target": {
