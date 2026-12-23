@@ -1,79 +1,123 @@
-<!doctype html><html lang="fr"><head><script src="./zoe_shared.js?v=1797949421"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>⚡ ZOE Planner Pro</title><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ZOE Planner">
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta name="theme-color" content="#0284c7">
+<script src="./zoe_shared.js?v=1797988692"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon.svg"><title>ZOE Planner Pro</title>
 <style>
-*{box-sizing:border-box}body{margin:0 auto;background:#0f172a;color:#f8fafc;font-family:-apple-system,sans-serif;padding:10px;max-width:760px;overflow-x:hidden}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-button,a.btn{padding:9px 13px;border-radius:8px;border:0;font-weight:700;font-size:14px;min-height:38px;cursor:pointer;text-decoration:none;color:#fff;display:inline-flex;align-items:center}
-.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:10px}
-select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:14px;margin-top:4px}
-.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.kpi div{background:#0f172a;padding:10px;border-radius:8px;text-align:center;border:1px solid #334155}.kpi b{display:block;font-size:18px;color:#38bdf8}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td,th{padding:6px;border-bottom:1px solid #334155;text-align:left}
+  :root{--bg:#0f172a;--card:#1e293b;--txt:#f8fafc;--mut:#94a3b8;--acc:#10b981;--brd:#334155}
+  *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+  body{margin:0 auto;background:var(--bg);color:var(--txt);padding:14px;max-width:900px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+  h1{font-size:1.15rem;margin:0} .badge{background:#064e3b;color:#34d399;padding:3px 9px;border-radius:99px;font-size:.75rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:12px}
+  .card{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:12px}
+  label{display:block;font-size:.78rem;color:var(--mut);margin:6px 0 3px;font-weight:600}
+  select,input{width:100%;background:#0f172a;color:#fff;border:1px solid var(--brd);border-radius:8px;padding:7px 9px;font-size:.9rem}
+  input[type=checkbox]{width:auto;margin-right:6px}
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin:12px 0}
+  .kpi div{background:#0f172a;padding:8px 4px;border-radius:10px;border:1px solid var(--brd)}
+  .kpi strong{display:block;font-size:1.1rem;color:var(--acc)} .kpi span{font-size:.7rem;color:var(--mut)}
+  .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:5px;padding:9px;border-radius:9px;font-weight:700;font-size:.82rem;text-decoration:none;border:none;cursor:pointer;color:#fff}
+  table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px} th,td{padding:6px 4px;border-bottom:1px solid var(--brd);text-align:left}
 </style></head><body>
-<div id="cap-zone">
-<div class="card">
-  <label><b>Itinéraire Carnet (T1–T11)</b></label><select id="sel" onchange="calc()"></select>
-  <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="ar" style="width:auto" onchange="calc()"> Inclure le Retour (Aller-Retour)</label>
-  <div style="margin-top:10px"><b>Batterie départ : <span id="sv">28</span> %</b><input type="range" id="soc" min="10" max="100" value="28" oninput="updSoc(this.value)"></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
-    <div><label>Conso (Wh/km)</label><select id="wh" onchange="calc()"><option value="187">Été (187)</option><option value="215" selected>Hiver (215)</option></select></div>
-    <div><label>Tarif cible (€/kWh)</label><select id="trf" onchange="calc()"><option value="0.180">Lidl (0,180 €)</option><option value="0.300">Sowatt (0,300 €)</option><option value="0.316" selected>Plug Inn (0,316 €)</option><option value="0.336">Powerdot (0,336 €)</option></select></div>
+<div style="margin:6px 0 12px 0;font-size:18px;font-weight:800;color:#38bdf8">🚀 ZOE Planner Pro — Planificateur Certifié ZE40 (SOH 81%)</div>
+<div id="kbox" class="card" style="display:none;margin-bottom:12px;border-color:#10b981">
+  <div style="font-weight:700;font-size:.85rem;margin-bottom:6px">🔒 Coffre local (.env chiffré 0600 — jamais exposé)</div>
+  <div class="grid" style="margin-bottom:8px">
+    <div><label>ABRP API Key</label><input type="password" id="k_abrp_key" placeholder="Laisser vide pour conserver"></div>
+    <div><label>ABRP User Token</label><input type="password" id="k_abrp_tok" placeholder="Laisser vide pour conserver"></div>
+    <div><label>Enode Client ID</label><input type="password" id="k_en_id" placeholder="Laisser vide pour conserver"></div>
+    <div><label>Enode Client Secret</label><input type="password" id="k_en_sec" placeholder="Laisser vide pour conserver"></div>
   </div>
-  <div class="kpi"><div><b id="k-km">0 km</b>Distance</div><div><b id="k-kwh">0 kWh</b>Énergie</div><div><b id="k-add">0 kWh</b>À recharger</div><div><b id="k-eur">0,00 €</b>Coût estimé</div></div>
-</div>
-<div class="card"><b>🧭 Planificateur Libre & Bornes AC 22 kW (Base IRVE)</b>
-  <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px"><input id="zpp-dest" placeholder="Destination (ex: Dole, Lyon, Vienne...)"><button style="background:#0284c7" onclick="planFree()">🔍 Tracer</button></div>
-  <div id="zpp-map" style="height:260px;border-radius:10px;margin-top:10px;border:1px solid #334155;background:#0f172a"></div><div id="zpp-irve" style="margin-top:8px;font-size:13px;color:#cbd5e1"></div>
-</div>
-<div class="card"><b>Étapes du parcours</b><table><thead><tr><th>Km</th><th>Lieu</th><th>Action</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <button id="bsavek" class="btn" style="background:#059669;width:100%">💾 Enregistrer dans .env & Synchroniser</button>
+</div><div class="grid"><div class="card">
+  <label>Itinéraire Carnet ou Libre</label>
+  <select id="trip"><option value="dole">T9 — Dole (275 km)</option><option value="oraison">T10 — Oraison (268 km)</option><option value="villefranche">T4 — Villefranche (141 km)</option><option value="saulieu">T6 — Saulieu (318 km)</option><option value="issoire">T7 — Issoire (265 km)</option><option value="libre">Libre (lat, lon)</option></select>
+  <div id="lbox" style="display:none"><label>Destination GPS (lat, lon)</label><input id="cgps" placeholder="45.79325, 5.41206"></div>
+  <label style="margin-top:10px"><input type="checkbox" id="ar">Inclure le Retour (Aller-Retour)</label>
+</div><div class="card">
+  <label>Batterie départ (%) — <span id="tsrc" style="color:#34d399">Manuel</span></label>
+  <input type="range" id="soc" min="10" max="100" value="90"><div style="text-align:right;font-weight:700" id="sval">90 %</div>
+  <label>Saison / Conso</label><select id="conso"><option value="187">Été / Tempéré (187 Wh/km)</option><option value="215">Hiver / Pluie (215 Wh/km)</option></select>
+  <label>Tarif abonnement cible</label><select id="tarif"><option value="0.180">Lidl Plus (0,180 €/kWh)</option><option value="0.291">Lidl Chargemap Boost (0,291 €)</option><option value="0.300">Sowatt (0,300 €/kWh)</option><option value="0.336">Powerdot (0,336 €/kWh)</option><option value="0.351" selected>Super Partners Boost (0,351 €)</option></select>
+</div></div>
+<div class="card">
+  <div class="kpi"><div><strong id="kkm">275 km</strong><span>Distance</span></div><div><strong id="kkwh">51,4 kWh</strong><span>Énergie</span></div><div><strong id="kchg">+24,5 kWh</strong><span>À recharger</span></div><div><strong id="kcost">8,60 €</strong><span>Coût estimé</span></div></div>
+  <div class="btns">
+    <a id="la" class="btn" style="background:#334155" target="_blank"> Apple Plans</a>
+    <a id="lb" class="btn" style="background:#059669" target="_blank">🗺️ ABRP</a>
+    <a id="le" class="btn" style="background:#2563eb" target="_blank">⚡ Electus</a>
+    <a id="lc" class="btn" style="background:#0284c7" target="_blank">🔌 Chargemap</a>
+    </div>
+  <table><thead><tr><th>Étape</th><th>GPS</th><th>Réseau</th></tr></thead><tbody id="tb"></tbody></table>
 </div>
 <script>
-const H_GH=['https:/','luckystar26-zoe.github.io','carnet-zoe'].join('/'),H_LFL=['https:/','unpkg.com','leaflet@1.9.4','dist'].join('/'),H_NOM=['https:/','nominatim.openstreetmap.org','search?format=json&limit=1&q='].join('/'),H_OSR=['https:/','router.project-osrm.org','route','v1','driving','4.9655,45.2355;'].join('/'),H_IRV=['https:/','https://opendatasoft.com','api','explore','v2.1','catalog','datasets','mobilityref-france-irve-220','records?limit=3&where='].join('/');
-const loc=/^(localhost|127\.|192\.168\.)/.test(location.hostname);document.getElementById('b-car').href=loc?`http://${location.hostname}:8888/index.html`:H_GH+'/index.html';document.getElementById('b-teu').href=loc?`http://${location.hostname}:8888/multitool.html`:H_GH+'/multitool.html';
-const T10_11=[
-  {t:"Trajet 10 — Plug Inn Fast Charge Oraison • 268 km",steps:[["0 km","","term","▶ DOMICILE","Départ"],["19 km","","comm","Saint-Vallier","WC PMR 24/24"],["78 km","","abrp","Lidl Montélimar","Charge 0,180 €"],["142 km","","abrp","Powerdot Super U Carpentras","Charge 0,336 € + WC"],["206 km","","abrp","Sowatt Intermarché Pertuis","Charge 0,300 € + WC"],["251 km","","abrp","Lidl Manosque","Appoint 0,180 €"],["268 km","","cible","Plug Inn Fast Charge Oraison","Arrivée 0,316 €"]]},
-  {t:"Trajet 11 — Plug Inn Fast Charge Saint-Porchaire • 597 km",steps:[["0 km","","term","▶ DOMICILE","Départ"],["19 km","","comm","Saint-Vallier","WC PMR 24/24"],["78 km","","abrp","Lidl L'Horme","Charge 0,180 €"],["148 km","","abrp","Powerdot Super U Savigneux","Charge 0,336 € + WC"],["218 km","","abrp","Sowatt Intermarché Thiers","Charge 0,300 € + WC"],["294 km","","abrp","Lidl Riom","Charge 0,180 €"],["369 km","","abrp","Powerdot Super U Aubusson","Charge 0,336 € + WC"],["445 km","","abrp","Sowatt Intermarché Guéret","Charge 0,300 € + WC"],["518 km","","abrp","Lidl Saint-Junien","Charge 0,180 €"],["597 km","","cible","Plug Inn Fast Charge Saint-Porchaire","Arrivée 0,316 €"]]}
-];
-let TRIPS=[],zMap,zLayer;
-async function ref(){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k);}catch(_){}location.href=location.pathname+'?v='+Date.now();}
-function updSoc(v){document.getElementById('sv').textContent=v;(document.getElementById('st')||document.getElementById('zoe-nav-st')||{}).textContent=`🔋 ${v}% · SOH 81% · ${Number(localStorage.getItem('zpp_km')||162259).toLocaleString('fr-FR')} km`;localStorage.setItem('zpp_soc',v);calc();}
-function getSteps(t){if(!t)return[];const arr=t.steps||t.aller||t.etapes||Object.values(t).find(v=>Array.isArray(v)&&v.length>1)||[];return arr.map(w=>Array.isArray(w)?w:[w.km??w.d??0,w.gps||'',w.action||'',w.name||w.lieu||'']);}
-function getTitle(t,i){return typeof t==='string'?t:(t.t||t.title||t.nom||Object.values(t).find(v=>typeof v==='string'&&v.length>3)||('Trajet '+(i+1)));}
-function calc(){
-  const t=TRIPS[document.getElementById('sel').value]||TRIPS[0];if(!t)return;const steps=getSteps(t),mult=document.getElementById('ar').checked?2:1;
-  const maxKm=Math.max(0,...steps.map(s=>parseFloat(String(s[0]).replace(/[^\d.]/g,''))||0),parseFloat(String(getTitle(t,0)).match(/(\d+)\s*km/i)?.[1]||0));
-  const km=Math.round(maxKm*mult),kwh=+(km*Number(document.getElementById('wh').value)/1000).toFixed(1),disp=+(33.2*(Number(document.getElementById('soc').value)-20)/100).toFixed(1),add=+Math.max(0,kwh-disp).toFixed(1);
-  document.getElementById('k-km').textContent=km+' km';document.getElementById('k-kwh').textContent=kwh+' kWh';document.getElementById('k-add').textContent='+'+add+' kWh';document.getElementById('k-eur').textContent=(add*Number(document.getElementById('trf').value)).toFixed(2).replace('.',',')+' €';
-  document.getElementById('tb').innerHTML=steps.map(s=>`<tr><td>${s[0]}</td><td>${s[3]||s[2]||''}</td><td>${s[4]||s[2]||''}</td></tr>`).join('');
+const CAP=33.2, HOME={n:"Domicile (Châteauneuf)",lat:45.2355,lon:4.9655,r:.15,net:"Domicile"};
+const T={
+  dole:{km:275,s:[{n:"Lidl Tignieu",lat:45.73642,lon:5.18895,r:.18,net:"Lidl Plus"},{n:"Sowatt Ambérieu",lat:45.97585,lon:5.3441,r:.30,net:"Sowatt"},{n:"Plug Inn Montagnat",lat:46.1711,lon:5.2839,r:.351,net:"Super Partners"},{n:"Powerdot Poligny",lat:46.8382,lon:5.7061,r:.336,net:"Powerdot"},{n:"Plug Inn Dole",lat:47.07856,lon:5.47482,r:.351,net:"Super Partners"}]},
+  oraison:{km:268,s:[{n:"St-Vallier / Sarras",lat:45.1786,lon:4.8152,r:.351,net:"Super Partners"},{n:"Montélimar",lat:44.5448,lon:4.7495,r:.30,net:"Sowatt"},{n:"Carpentras",lat:44.0584,lon:5.0592,r:.351,net:"Super Partners"},{n:"Apt",lat:43.8885,lon:5.5012,r:.351,net:"Super Partners"},{n:"Manosque",lat:43.8214,lon:5.7962,r:.336,net:"Powerdot"},{n:"Oraison Cible",lat:43.9165,lon:5.9125,r:.351,net:"Super Partners"}]},
+  villefranche:{km:141,s:[{n:"Vienne 22 kW",lat:45.5256,lon:4.8743,r:.351,net:"Super Partners"},{n:"Plug Inn Villefranche",lat:45.9875,lon:4.7192,r:.351,net:"Super Partners"}]},
+  saulieu:{km:318,s:[{n:"Villefranche",lat:45.9875,lon:4.7192,r:.351,net:"Super Partners"},{n:"Mâcon",lat:46.3068,lon:4.8287,r:.30,net:"Sowatt"},{n:"Plug Inn Saulieu",lat:47.2798,lon:4.2294,r:.351,net:"Super Partners"}]},
+  issoire:{km:265,s:[{n:"Andrézieux",lat:45.5244,lon:4.2608,r:.336,net:"Powerdot"},{n:"Issoire Cible",lat:45.5442,lon:3.2491,r:.351,net:"Super Partners"}]}
+};
+function upd(){
+  const k=document.getElementById("trip").value, ar=document.getElementById("ar").checked, soc=+document.getElementById("soc").value, c=+document.getElementById("conso").value, tf=+document.getElementById("tarif").value;
+  document.getElementById("lbox").style.display=k==="libre"?"block":"none"; document.getElementById("sval").textContent=soc+" %";
+  let pts=[HOME], km=120;
+  if(k==="libre"){const m=document.getElementById("cgps").value.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/); if(m)pts.push({n:"Cible libre",lat:+m[1],lon:+m[2],r:tf,net:"Libre"});}
+  else{km=T[k].km; pts=[HOME,...T[k].s];}
+  if(ar&&pts.length>1) pts=[...pts,...pts.slice(0,-1).reverse()];
+  const tkm=ar?km*2:km, req=(tkm*c)/1000, chg=Math.max(0,req-((soc/100)*CAP-0.12*CAP));
+  document.getElementById("kkm").textContent=tkm+" km"; document.getElementById("kkwh").textContent=req.toFixed(1)+" kWh";
+  document.getElementById("kchg").textContent="+"+chg.toFixed(1)+" kWh"; document.getElementById("kcost").textContent=(chg*tf).toFixed(2)+" €";
+  document.getElementById("tb").innerHTML=pts.map((p,i)=>`<tr><td><b>${i}.</b> ${p.n}</td><td>${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}</td><td>${p.net} (${p.r.toFixed(3)}€)</td></tr>`).join("");
+  const d=pts[pts.length-1];
+  document.getElementById("la").href=`https://apple.com{HOME.lat},${HOME.lon}&daddr=${d.lat},${d.lon}&dirflg=d`;
+  document.getElementById("lb").href=`https://abetterrouteplanner.com{pts.map(p=>p.lat+","+p.lon).join(";")}`;
+  document.getElementById("le").href=`https://google.com{d.lat},${d.lon},14z`;
+  document.getElementById("lc").href=`https://chargemap.com{d.lat}&lng=${d.lon}&zoom=13`;
+  document.getElementById("bgpx").onclick=()=>{const g=`<?xml version="1.0"?><gpx version="1.1">${pts.map((p,i)=>`<wpt lat="${p.lat}" lon="${p.lon}"><name>${i}-${p.n}</name></wpt>`).join("")}</gpx>`;Object.assign(document.createElement("a"),{href:URL.createObjectURL(new Blob([g],{type:"application/gpx+xml"})),download:`zoe_${k}.gpx`}).click();};
 }
-async function snap(){
-  const btn=document.getElementById('b-cap'),el=document.getElementById('cap-zone'),old=btn.textContent;btn.textContent='⏳ Capture...';
+async function sync(){
+  try{const d=await(await fetch("/api/tlm")).json(); if(d.ok&&d.soc){document.getElementById("soc").value=Math.round(d.soc);document.getElementById("tsrc").textContent=`${d.src} (${d.soc}%)`;}else document.getElementById("tsrc").textContent=d.src;}catch(e){document.getElementById("tsrc").textContent="Manuel";} upd();
+}
+["trip","ar","soc","conso","tarif","cgps"].forEach(id=>document.getElementById(id).addEventListener("input",upd));
+document.getElementById("bsync").onclick=sync;document.getElementById("bpaste").onclick=async()=>{
   try{
-    window.scrollTo(0,0);
-    if(typeof html2canvas==='undefined'){await new Promise((res,rej)=>{const s=document.createElement('script');s.src=['https:/','cdn.jsdelivr.net','npm','html2canvas@1.4.1','dist','html2canvas.min.js'].join('/');s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
-    const h=el.scrollHeight,w=el.scrollWidth;
-    const cv=await html2canvas(el,{backgroundColor:'#0f172a',scale:2,useCORS:true,scrollX:0,scrollY:0,width:w,height:h,windowWidth:w,windowHeight:h});
-    const fn='ZOE_Page_Complete_'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.png';
-    cv.toBlob(async b=>{const f=new File([b],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fn});}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;a.click();}});
-  }catch(_){window.print();}finally{btn.textContent=old;}
-}
-async function loadTrips(){
-  try{const txt=await(await fetch(H_GH+'/carnet.html?v='+Date.now())).text(),m=txt.match(/<script id="zdata" type="application\/json">([\s\S]*?)<\/script>/);
-  if(m){const raw=JSON.parse(m[1]),list=(Array.isArray(raw)?raw:(raw.trips||Object.values(raw).find(v=>Array.isArray(v))||[])).filter(x=>x&&typeof x==='object');TRIPS=list.length>=11?list:[...list,...T10_11];localStorage.setItem('zpp_trips_cache',JSON.stringify(TRIPS));}}catch(_){TRIPS=JSON.parse(localStorage.getItem('zpp_trips_cache')||'[]');if(!TRIPS.length)TRIPS=T10_11;}
-  document.getElementById('sel').innerHTML=TRIPS.map((t,i)=>`<option value="${i}">${getTitle(t,i)}</option>`).join('');calc();
-}
-function initMap(){const lk=document.createElement('link');lk.rel='stylesheet';lk.href=H_LFL+'/leaflet.css';document.head.appendChild(lk);const sc=document.createElement('script');sc.src=H_LFL+'/leaflet.js';sc.onload=()=>{zMap=L.map('zpp-map').setView([45.6,5.1],8);L.tileLayer(['https:/','{s}.tile.openstreetmap.org','{z}','{x}','{y}.png'].join('/'),{maxZoom:18,attribution:'© OSM'}).addTo(zMap);zLayer=L.layerGroup().addTo(zMap);};document.body.appendChild(sc);}
-async function planFree(){
-  const q=document.getElementById('zpp-dest').value.trim();if(!q||!zMap)return;const out=document.getElementById('zpp-irve');out.textContent='⏳ Calcul tracé & bornes AC 22 kW...';
-  try{
-    const g=await(await fetch(H_NOM+encodeURIComponent(q))).json();if(!g.length){out.textContent='❌ Introuvable.';return;}
-    const dLat=+g[0].lat,dLon=+g[0].lon,rt=await(await fetch(`${H_OSR}${dLon},${dLat}?overview=full&geometries=geojson`)).json(),route=rt.routes?.[0];if(!route){out.textContent='❌ Aucun tracé.';return;}
-    zLayer.clearLayers();const coords=route.geometry.coordinates.map(c=>[c[1],c[0]]);L.polyline(coords,{color:'#0284c7',weight:5}).addTo(zLayer);L.marker([45.2355,4.9655]).bindPopup('▶ DOMICILE').addTo(zLayer);L.marker([dLat,dLon]).bindPopup('🏁 '+q).addTo(zLayer);zMap.fitBounds(L.latLngBounds(coords),{padding:[20,20]});
-    const km=Math.round(route.distance/1000),kwh=+(km*Number(document.getElementById('wh').value)/1000).toFixed(1);let html=`<b>Tracé : ${km} km · ~${kwh} kWh</b><br>`;
-    for(let i=1;i<=Math.floor(km/75);i++){const pt=coords[Math.floor(coords.length*(i*75/km))],w=encodeURIComponent(`within_distance(geo_point_borne, geom'POINT(${pt[1]} ${pt[0]})', 6km) AND puiss_max>=18`),irve=await(await fetch(H_IRV+w)).json(),rec=irve.results?.[0];if(rec){L.circleMarker([rec.geo_point_borne.lat,rec.geo_point_borne.lon],{radius:7,color:'#38bdf8'}).bindPopup(`⚡ ${rec.n_station} (${rec.puiss_max} kW)`).addTo(zLayer);html+=`• Palier ${i*75} km : <b>${rec.n_station}</b> (${rec.ad_station}, ${rec.puiss_max} kW AC)<br>`;}}
-    out.innerHTML=html;
-  }catch(e){out.textContent='⚠️ Erreur : '+e.message;}
-}
-window.addEventListener('load',()=>{if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v='+Date.now()).catch(()=>{});initMap();loadTrips();const sv=localStorage.getItem('zpp_soc')||'28';document.getElementById('soc').value=sv;updSoc(sv);});
+    let raw=await navigator.clipboard.readText();
+    try{raw=atob(raw.trim());}catch(e){}
+    const f=(rx)=>{const m=raw.match(rx);return m?m[1]:"";};
+    const payload={
+      ABRP_API_KEY:f(/(?:ABRP_API_KEY|api_key|iternio)[^a-zA-Z0-9]{1,10}([a-zA-Z0-9\-_]{16,})/i),
+      ABRP_USER_TOKEN:f(/(?:ABRP_(?:USER_)?TOKEN|user_token|tlm_token|abrp_tok)[^a-zA-Z0-9]{1,10}([a-zA-Z0-9\-_]{16,})/i),
+      ENODE_CLIENT_ID:f(/ENODE_CLIENT_ID[^a-zA-Z0-9]{1,10}([a-zA-Z0-9\-_]{16,})/i),
+      ENODE_CLIENT_SECRET:f(/ENODE_CLIENT_SECRET[^a-zA-Z0-9]{1,10}([a-zA-Z0-9\-_]{16,})/i)
+    };
+    if(!Object.values(payload).some(Boolean)) return alert("Presse-papiers vide ou format non reconnu. Cliquez d'abord sur 'Copier Sync' dans l'ancien Carnet.");
+    await fetch("/api/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    alert("✅ Clés importées en sécurité dans .env !"); sync();
+  }catch(e){alert("Autorisez le collage dans Safari ou utilisez le bouton '🔑 Clés API'.");}
+};document.getElementById("bkeys").onclick=()=>{const b=document.getElementById("kbox");b.style.display=b.style.display==="none"?"block":"none";};
+document.getElementById("bsavek").onclick=async()=>{
+  await fetch("/api/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    ABRP_API_KEY:document.getElementById("k_abrp_key").value, ABRP_USER_TOKEN:document.getElementById("k_abrp_tok").value,
+    ENODE_CLIENT_ID:document.getElementById("k_en_id").value, ENODE_CLIENT_SECRET:document.getElementById("k_en_sec").value
+  })});
+  ["k_abrp_key","k_abrp_tok","k_en_id","k_en_sec"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("kbox").style.display="none"; sync();
+}; if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js"); upd(); sync();
 </script>
+<script>
+window.updSoc = function(s) {
+  const el = document.getElementById('soc');
+  if (el && s) { el.value = Math.round(s); if (typeof upd === 'function') upd(); }
+};
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('zpp_soc');
+  if (saved) window.updSoc(saved);
+  if (typeof upd === 'function') upd();
+});
+</script>
+
 </body></html>
