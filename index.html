@@ -1,212 +1,55 @@
-<!DOCTYPE html>
-<html lang="fr"><head>
-<script src="./zoe_shared.js?v=1798035070"></script>
-<meta name="theme-color" content="#0284c7">
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon.svg"><title>ZOE Planner Pro</title>
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0284c7"><title>🚀 ZOE Planner Pro</title><script src="./zoe_shared.js"></script>
 <style>
-  :root{--bg:#0f172a;--card:#1e293b;--txt:#f8fafc;--mut:#94a3b8;--acc:#10b981;--brd:#334155}
-  *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
-  body{margin:0 auto;background:var(--bg);color:var(--txt);padding:14px;max-width:900px}
-  header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
-  h1{font-size:1.15rem;margin:0} .badge{background:#064e3b;color:#34d399;padding:3px 9px;border-radius:99px;font-size:.75rem}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:12px}
-  .card{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:12px}
-  label{display:block;font-size:.78rem;color:var(--mut);margin:6px 0 3px;font-weight:600}
-  select,input{width:100%;background:#0f172a;color:#fff;border:1px solid var(--brd);border-radius:8px;padding:7px 9px;font-size:.9rem}
-  input[type=checkbox]{width:auto;margin-right:6px}
-  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin:12px 0}
-  .kpi div{background:#0f172a;padding:8px 4px;border-radius:10px;border:1px solid var(--brd)}
-  .kpi strong{display:block;font-size:1.1rem;color:var(--acc)} .kpi span{font-size:.7rem;color:var(--mut)}
-  .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px}
-  .btn{display:flex;align-items:center;justify-content:center;gap:5px;padding:9px;border-radius:9px;font-weight:700;font-size:.82rem;text-decoration:none;border:none;cursor:pointer;color:#fff}
-  table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px} th,td{padding:6px 4px;border-bottom:1px solid var(--brd);text-align:left}
-</style></head><body>
-<div style="margin:6px 0 12px 0;font-size:18px;font-weight:800;color:#38bdf8">🚀 ZOE Planner Pro — Planificateur Certifié ZE40 (SOH 81%)</div>
-<div id="kbox" class="card" style="display:none;margin-bottom:12px;border-color:#10b981">
-  <div style="font-weight:700;font-size:.85rem;margin-bottom:6px">🔒 Coffre local (.env chiffré 0600 — jamais exposé)</div>
-  <div class="grid" style="margin-bottom:8px">
-    <div><label>ABRP API Key</label><input type="password" id="k_abrp_key" placeholder="Laisser vide pour conserver"></div>
-    <div><label>ABRP User Token</label><input type="password" id="k_abrp_tok" placeholder="Laisser vide pour conserver"></div>
-    <div><label>Enode Client ID</label><input type="password" id="k_en_id" placeholder="Laisser vide pour conserver"></div>
-    <div><label>Enode Client Secret</label><input type="password" id="k_en_sec" placeholder="Laisser vide pour conserver"></div>
+  body{margin:0;background:#0f172a;color:#f8fafc;font-family:-apple-system,sans-serif}
+  .wrap{max-width:960px;margin:14px auto;padding:0 12px 24px}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+  label{display:block;font-size:12px;color:#94a3b8;font-weight:700;margin-bottom:4px}
+  select,input{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px;font-size:13px;font-weight:700;box-sizing:border-box}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+  .kpi{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;text-align:center}
+  .kpi .v{font-size:20px;font-weight:800;color:#38bdf8}.kpi .l{font-size:11px;color:#94a3b8;margin-top:2px}
+  table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;border-bottom:1px solid #334155;text-align:left}th{color:#94a3b8;font-size:11px;text-transform:uppercase}
+</style></head><body><div class="wrap">
+  <div class="card"><div class="grid">
+    <div><label>Itinéraire certifié</label><select id="trip" onchange="upd()"><option value="t1">Trajet 1 — Plug Inn Fast Charge Montagnat • 144 km</option><option value="t2">Trajet 2 — Plug Inn Fast Charge Villefranche-sur-Saône • 136 km</option><option value="t3">Trajet 3 — Plug Inn Fast Charge Saulieu • 329 km</option><option value="t4">Trajet 4 — Atlante Le Chapeau Rouge Issoire • 204 km</option><option value="t5">Trajet 5 — Steven Montbéliard • 390 km</option><option value="t6">Trajet 6 — Vivien Champvert • 273 km</option><option value="t7">Trajet 7 — Chrichri Cusset • 221 km</option><option value="t8">Trajet 8 — Gilou Pouzac • 619 km</option><option value="t9">Trajet 9 — Plug Inn Fast Charge Dole • 275 km</option><option value="t10">Trajet 10 — Oraison (04700) • 2203002424 km</option><option value="t11">Trajet 11 — Saint-Porchaire (17250) • 2203002424 km</option><option value="libre">Trajet Libre personnalisé • 100 km</option></select></div>
+    <div><label>Batterie départ (%) <span id="socMode" onclick="toggleMode()" style="cursor:pointer;padding:2px 7px;border-radius:6px;background:#064e3b;color:#4ade80;margin-left:4px">Automatique</span></label><input id="soc" type="number" min="0" max="100" value="77" oninput="setManual();upd()"></div>
+    <div><label>Consommation réelle (Wh/km)</label><select id="conso" onchange="upd()"><option value="130">Éco / Route (130 Wh/km)</option><option value="145" selected>Réel Mixte (145 Wh/km)</option><option value="160">Hiver doux / Pluie (160 Wh/km)</option><option value="175">Grand Froid / 110 km/h (175 Wh/km)</option></select></div>
+    <div><label>Tarif borne AC (€/kWh) &amp; Mode</label><div style="display:flex;gap:6px"><input id="tarif" type="number" step="0.01" value="0.30" oninput="upd()"><label style="display:flex;align-items:center;gap:4px;white-space:nowrap;margin:0"><input id="ar" type="checkbox" style="width:auto" onchange="upd()"> Aller-Retour</label></div></div>
   </div>
-  <button id="bsavek" class="btn" style="background:#059669;width:100%">💾 Enregistrer dans .env & Synchroniser</button>
-</div><div class="grid"><div class="card">
-  <label>Itinéraire Carnet ou Libre</label>
-  <select id="trip"><option value="t1">Trajet 1 — Plug Inn Fast Charge Montagnat • 144 km</option><option value="t2">Trajet 2 — Plug Inn Fast Charge Villefranche-sur-Saône • 136 km</option><option value="t3">Trajet 3 — Plug Inn Fast Charge Saulieu • 329 km</option><option value="t4">Trajet 4 — Atlante Le Chapeau Rouge Issoire • 204 km</option><option value="t5">Trajet 5 — Steven Montbéliard • 390 km</option><option value="t6">Trajet 6 — Vivien Champvert • 273 km</option><option value="t7">Trajet 7 — Chrichri Cusset • 221 km</option><option value="t8">Trajet 8 — Gilou Pouzac • 619 km</option><option value="t9">Trajet 9 — Plug Inn Fast Charge Dole • 275 km</option><option value="t10">Trajet 10 — Oraison (04700) • 268 km</option><option value="t11">Trajet 11 — Saint-Porchaire (17250)</option><option value="libre">Libre (lat, lon)</option></select>
-  <div id="lbox" style="display:none"><label>Destination GPS (lat, lon)</label><input id="cgps" placeholder="45.79325, 5.41206"></div>
-  <label style="margin-top:10px"><input type="checkbox" id="ar">Inclure le Retour (Aller-Retour)</label>
-</div><div class="card">
-  <label>Batterie départ (%) — <span id="tsrc" style="color:#34d399">Manuel</span></label>
-  <input type="range" id="soc" min="10" max="100" value="90"><div style="text-align:right;font-weight:700" id="sval">90 %</div>
-  <label>Saison / Conso</label><select id="conso"><option value="130">Éco / Route (130 Wh/km)</option><option value="145" selected>Réel Mixte / Tempéré (145 Wh/km)</option><option value="160">Hiver doux / Pluie (160 Wh/km)</option><option value="175">Grand Froid / 110 km/h (175 Wh/km)</option></select>
-  <label>Tarif abonnement cible</label><select id="tarif"><option value="0.180">Lidl Plus (0,180 €/kWh)</option><option value="0.291">Lidl Chargemap Boost (0,291 €)</option><option value="0.300">Sowatt (0,300 €/kWh)</option><option value="0.336">Powerdot (0,336 €/kWh)</option><option value="0.351" selected>Super Partners Boost (0,351 €)</option></select>
-</div></div>
-<div class="card">
-  <div class="kpi"><div><strong id="kkm">275 km</strong><span>Distance</span></div><div><strong id="kkwh">51,4 kWh</strong><span>Énergie</span></div><div><strong id="kchg">+24,5 kWh</strong><span>À recharger</span></div><div><strong id="kcost">8,60 €</strong><span>Coût estimé</span></div></div>
-  <table><thead><tr><th>Étape</th><th>GPS</th><th>Réseau</th></tr></thead><tbody id="tb"></tbody></table>
-</div>
-<script>
-const CAP=33.2, HOME={n:"Domicile (Châteauneuf)",lat:45.2355,lon:4.9655,r:.15,net:"Domicile"};
-var T={    t1: {"name": "Trajet 1 — Plug Inn Fast Charge Montagnat • 144 km", "km": 144, "steps": []},
-  t2: {"name": "Trajet 2 — Plug Inn Fast Charge Villefranche-sur-Saône • 136 km", "km": 136, "steps": []},
-  t3: {"name": "Trajet 3 — Plug Inn Fast Charge Saulieu • 329 km", "km": 329, "steps": []},
-  t4: {"name": "Trajet 4 — Atlante Le Chapeau Rouge Issoire • 204 km", "km": 204, "steps": []},
-  t5: {"name": "Trajet 5 — Steven Montbéliard • 390 km", "km": 390, "steps": []},
-  t6: {"name": "Trajet 6 — Vivien Champvert • 273 km", "km": 273, "steps": []},
-  t7: {"name": "Trajet 7 — Chrichri Cusset • 221 km", "km": 221, "steps": []},
-  t8: {"name": "Trajet 8 — Gilou Pouzac • 619 km", "km": 619, "steps": []},
-  t9: {"name": "Trajet 9 — Plug Inn Fast Charge Dole • 275 km", "km": 275, "steps": []},
-  t10: {"name": "Trajet 10 — Oraison (04700) • 268 km", "km": 268, "steps": []},
-  t11: {"name": "Trajet 11 — Saint-Porchaire (17250)", "km": 0, "steps": []},
-  dole:{km:275,s:[{n:"Lidl Tignieu",lat:45.73642,lon:5.18895,r:.18,net:"Lidl Plus"},{n:"Sowatt Ambérieu",lat:45.97585,lon:5.3441,r:.30,net:"Sowatt"},{n:"Plug Inn Montagnat",lat:46.1711,lon:5.2839,r:.351,net:"Super Partners"},{n:"Powerdot Poligny",lat:46.8382,lon:5.7061,r:.336,net:"Powerdot"},{n:"Plug Inn Dole",lat:47.07856,lon:5.47482,r:.351,net:"Super Partners"}]},
-  oraison:{km:268,s:[{n:"St-Vallier / Sarras",lat:45.1786,lon:4.8152,r:.351,net:"Super Partners"},{n:"Montélimar",lat:44.5448,lon:4.7495,r:.30,net:"Sowatt"},{n:"Carpentras",lat:44.0584,lon:5.0592,r:.351,net:"Super Partners"},{n:"Apt",lat:43.8885,lon:5.5012,r:.351,net:"Super Partners"},{n:"Manosque",lat:43.8214,lon:5.7962,r:.336,net:"Powerdot"},{n:"Oraison Cible",lat:43.9165,lon:5.9125,r:.351,net:"Super Partners"}]},
-  villefranche:{km:141,s:[{n:"Vienne 22 kW",lat:45.5256,lon:4.8743,r:.351,net:"Super Partners"},{n:"Plug Inn Villefranche",lat:45.9875,lon:4.7192,r:.351,net:"Super Partners"}]},
-  saulieu:{km:318,s:[{n:"Villefranche",lat:45.9875,lon:4.7192,r:.351,net:"Super Partners"},{n:"Mâcon",lat:46.3068,lon:4.8287,r:.30,net:"Sowatt"},{n:"Plug Inn Saulieu",lat:47.2798,lon:4.2294,r:.351,net:"Super Partners"}]},
-  issoire:{km:265,s:[{n:"Andrézieux",lat:45.5244,lon:4.2608,r:.336,net:"Powerdot"},{n:"Issoire Cible",lat:45.5442,lon:3.2491,r:.351,net:"Super Partners"}]}
-};
+  <div class="kpis">
+    <div class="kpi"><div class="v" id="kDist">-- km</div><div class="l">Distance totale</div></div>
+    <div class="kpi"><div class="v" id="kEner">-- kWh</div><div class="l">Énergie requise</div></div>
+    <div class="kpi"><div class="v" id="kRech" style="color:#fbbf24">-- kWh</div><div class="l">À recharger</div></div>
+    <div class="kpi"><div class="v" id="kCout" style="color:#4ade80">-- €</div><div class="l">Coût estimé</div></div>
+  </div>
+  <div id="verdict" style="padding:10px 12px;border-radius:10px;background:#0f172a;border:1px solid #334155;font-size:13px;font-weight:700"></div></div>
+  <div class="card"><table><thead><tr><th>Km</th><th>Étape &amp; Détails</th><th>État Batterie OBD</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div><script>
+const T = {"t1": {"t": "Trajet 1 — Plug Inn Fast Charge Montagnat • 144 km", "km": 144, "steps": []}, "t2": {"t": "Trajet 2 — Plug Inn Fast Charge Villefranche-sur-Saône • 136 km", "km": 136, "steps": []}, "t3": {"t": "Trajet 3 — Plug Inn Fast Charge Saulieu • 329 km", "km": 329, "steps": []}, "t4": {"t": "Trajet 4 — Atlante Le Chapeau Rouge Issoire • 204 km", "km": 204, "steps": []}, "t5": {"t": "Trajet 5 — Steven Montbéliard • 390 km", "km": 390, "steps": []}, "t6": {"t": "Trajet 6 — Vivien Champvert • 273 km", "km": 273, "steps": []}, "t7": {"t": "Trajet 7 — Chrichri Cusset • 221 km", "km": 221, "steps": []}, "t8": {"t": "Trajet 8 — Gilou Pouzac • 619 km", "km": 619, "steps": []}, "t9": {"t": "Trajet 9 — Plug Inn Fast Charge Dole • 275 km", "km": 275, "steps": []}, "t10": {"t": "Trajet 10 — Oraison (04700)", "km": 2203002424, "steps": [{"n": "0 km", "k": 90, "r": "+0", "g": "▶ DOMICILE"}, {"n": "19 km", "k": 2424, "r": "+19", "g": "Place Aristide Briand, 26240 Saint-Vallier"}, {"n": "78 km", "k": 220180, "r": "+59", "g": "Lidl — 112 Avenue Jean Jaurès, 26200 Montélimar"}, {"n": "142 km", "k": 220336, "r": "+64", "g": "Super U — Avenue du Mont Ventoux, 84200 Carpentras"}, {"n": "206 km", "k": 2203002424, "r": "+64", "g": "Intermarché — Rue de la Burlière, 84120 Pertuis"}, {"n": "251 km", "k": 220180, "r": "+45", "g": "Lidl — Zone Saint-Maurice, 04100 Manosque"}, {"n": "268 km", "k": 2424, "r": "+17", "g": "Plug Inn AC 22kW — Avenue Abdon Martin, 04700 Oraison"}]}, "t11": {"t": "Trajet 11 — Saint-Porchaire (17250)", "km": 2203002424, "steps": [{"n": "0 km", "k": 90, "r": "+0", "g": "▶ DOMICILE"}, {"n": "19 km", "k": 2424, "r": "+19", "g": "Place Aristide Briand, 26240 Saint-Vallier"}, {"n": "78 km", "k": 220180, "r": "+59", "g": "Lidl — 100 Rue de la République, 42152 L'Horme"}, {"n": "148 km", "k": 220336, "r": "+70", "g": "Super U — Avenue de la Gare, 42600 Savigneux"}, {"n": "218 km", "k": 2203002424, "r": "+70", "g": "Intermarché — Rue de la Gare, 63300 Thiers"}, {"n": "294 km", "k": 220180, "r": "+76", "g": "Lidl — Avenue de l'Europe, 63200 Riom"}, {"n": "369 km", "k": 220336, "r": "+75", "g": "Super U — Route de Guéret, 23200 Aubusson"}, {"n": "445 km", "k": 2203002424, "r": "+76", "g": "Intermarché — Avenue du Limousin, 23000 Guéret"}, {"n": "518 km", "k": 220180, "r": "+73", "g": "Lidl — Avenue de Limoges, 87200 Saint-Junien"}, {"n": "597 km", "k": 5972424, "r": "+79", "g": "Plug Inn AC 22kW — Place de la Mairie, 17250 Saint-Porchaire"}]}, "libre": {"t": "Trajet Libre personnalisé", "km": 100, "steps": [{"n": "Départ", "k": 0, "r": "Itinéraire sur mesure", "g": ""}, {"n": "Arrivée", "k": 100, "r": "Destination", "g": ""}]}};
+let isAuto = true;
+function setManual(){isAuto=false;const m=document.getElementById('socMode');m.textContent='Manuel';m.style.background='#78350f';m.style.color='#fbbf24';}
+function toggleMode(){isAuto=!isAuto;const m=document.getElementById('socMode');if(isAuto){m.textContent='Automatique';m.style.background='#064e3b';m.style.color='#4ade80';const s=localStorage.getItem('zpp_last_valid_soc');if(s)document.getElementById('soc').value=s;}else{setManual();}upd();}
+window.updSoc = (v) => { if(isAuto){ document.getElementById('soc').value = v; upd(); } };
 function upd(){
-  const k=document.getElementById("trip").value, ar=document.getElementById("ar").checked, soc=+document.getElementById("soc").value, c=+document.getElementById("conso").value, tf=+document.getElementById("tarif").value;
-  document.getElementById("lbox").style.display=k==="libre"?"block":"none"; document.getElementById("sval").textContent=soc+" %";
-  let pts=[HOME], km=120;
-  if(k==="libre"){const m=document.getElementById("cgps").value.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/); if(m)pts.push({n:"Cible libre",lat:+m[1],lon:+m[2],r:tf,net:"Libre"});}
-  else{km=T[k].km; pts=[HOME,...T[k].s];}
-  if(ar&&pts.length>1) pts=[...pts,...pts.slice(0,-1).reverse()];
-  const tkm=ar?km*2:km, req=(tkm*c)/1000, chg=Math.max(0,req-((soc/100)*CAP-0.12*CAP));
-  document.getElementById("kkm").textContent=tkm+" km"; document.getElementById("kkwh").textContent=req.toFixed(1)+" kWh";
-  document.getElementById("kchg").textContent="+"+chg.toFixed(1)+" kWh"; document.getElementById("kcost").textContent=(chg*tf).toFixed(2)+" €";
-  document.getElementById("tb").innerHTML=pts.map((p,i)=>`<tr><td><b>${i}.</b> ${p.n}</td><td>${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}</td><td>${p.net} (${p.r.toFixed(3)}€)</td></tr>`).join("");
-  const d=pts[pts.length-1];
-  document.getElementById("la").href=`https://apple.com{HOME.lat},${HOME.lon}&daddr=${d.lat},${d.lon}&dirflg=d`;
-  document.getElementById("lb").href=`https://abetterrouteplanner.com{pts.map(p=>p.lat+","+p.lon).join(";")}`;
-  document.getElementById("le").href=`https://google.com{d.lat},${d.lon},14z`;
-  document.getElementById("lc").href=`https://chargemap.com{d.lat}&lng=${d.lon}&zoom=13`;
-  document.getElementById("bgpx").onclick=()=>{const g=`<?xml version="1.0"?><gpx version="1.1">${pts.map((p,i)=>`<wpt lat="${p.lat}" lon="${p.lon}"><name>${i}-${p.n}</name></wpt>`).join("")}</gpx>`;Object.assign(document.createElement("a"),{href:URL.createObjectURL(new Blob([g],{type:"application/gpx+xml"})),download:`zoe_${k}.gpx`}).click();};
-}
-async function sync(){
-  try{const d=await(await fetch("/api/tlm")).json(); if(d.ok&&d.soc){document.getElementById("soc").value=Math.round(d.soc);document.getElementById("tsrc").textContent=`${d.src} (${d.soc}%)`;}else document.getElementById("tsrc").textContent=d.src;}catch(e){document.getElementById("tsrc").textContent="Manuel";} upd();
-}
-["trip","ar","soc","conso","tarif","cgps"].forEach(id=>document.getElementById(id).addEventListener("input",upd));
-document.getElementById("bsync").onclick=sync;document.getElementById("bpaste").onclick=async()=>{
-  try{
-    let raw=await navigator.clipboard.readText();
-    try{raw=atob(raw.trim());}catch(e){}
-    const f=(rx)=>{const m=raw.match(rx);return m?m[1]:"";};
-    const payload={
-      ABRP_API_KEY:f(/(?:ABRP_API_KEY|api_key|iternio)[^a-zA-Z0-9]{1,10}([a-zA-Z0-9\-_]{16,})/i),
-      ABRP_USER_TOKEN:f(/(?:ABRP_(?:USER_)?TOKEN|user_token|tlm_token|abrp_tok)[^a-zA-Z0-9]{1,10}([a-zA-Z0-9\-_]{16,})/i),
-      ENODE_CLIENT_ID:f(/ENODE_CLIENT_ID[^a-zA-Z0-9]{1,10}([a-zA-Z0-9\-_]{16,})/i),
-      ENODE_CLIENT_SECRET:f(/ENODE_CLIENT_SECRET[^a-zA-Z0-9]{1,10}([a-zA-Z0-9\-_]{16,})/i)
-    };
-    if(!Object.values(payload).some(Boolean)) return alert("Presse-papiers vide ou format non reconnu. Cliquez d'abord sur 'Copier Sync' dans l'ancien Carnet.");
-    await fetch("/api/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-    alert("✅ Clés importées en sécurité dans .env !"); sync();
-  }catch(e){alert("Autorisez le collage dans Safari ou utilisez le bouton '🔑 Clés API'.");}
-};document.getElementById("bkeys").onclick=()=>{const b=document.getElementById("kbox");b.style.display=b.style.display==="none"?"block":"none";};
-document.getElementById("bsavek").onclick=async()=>{
-  await fetch("/api/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-    ABRP_API_KEY:document.getElementById("k_abrp_key").value, ABRP_USER_TOKEN:document.getElementById("k_abrp_tok").value,
-    ENODE_CLIENT_ID:document.getElementById("k_en_id").value, ENODE_CLIENT_SECRET:document.getElementById("k_en_sec").value
-  })});
-  ["k_abrp_key","k_abrp_tok","k_en_id","k_en_sec"].forEach(id=>document.getElementById(id).value="");
-  document.getElementById("kbox").style.display="none"; sync();
-}; if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js"); upd(); sync();
-</script>
-
-
-
-<script>
-(function() {
-  let isAuto = true;
-
-  const renderToggle = () => {
-    document.querySelectorAll('label, span, div').forEach(el => {
-      if (el.children.length <= 1 && el.textContent.includes('Batterie départ')) {
-        const col = isAuto ? '#4ade80' : '#fbbf24';
-        const word = isAuto ? 'Automatique' : 'Manuel';
-        el.innerHTML = `Batterie départ (%) — <a href="javascript:void(0)" id="zoe-soc-mode" style="color:${col};font-weight:700;text-decoration:none;cursor:pointer">${word}</a>`;
-        const link = document.getElementById('zoe-soc-mode');
-        if (link) {
-          link.onclick = (e) => {
-            e.preventDefault();
-            isAuto = !isAuto;
-            renderToggle();
-            if (isAuto) syncAbrpLive();
-          };
-        }
-      }
-    });
-  };
-
-  const applySoc = (val) => {
-    const n = Math.round(Number(val));
-    if (!Number.isFinite(n) || n < 0 || n > 100) return;
-    localStorage.setItem('zpp_last_valid_soc', String(n));
-    localStorage.setItem('zpp_soc', String(n));
-    const el = document.getElementById('soc');
-    if (el) {
-      el.value = n;
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    const lbl = document.getElementById('soc_v') || document.getElementById('socVal');
-    if (lbl) lbl.textContent = n + ' %';
-    if (typeof upd === 'function') upd();
-  };
-
-  const syncAbrpLive = async () => {
-    if (!isAuto) return;
-    if (typeof window.pullAbrpApi === 'function') {
-      try { await window.pullAbrpApi(true); } catch (_) {}
-    }
-    const tok = localStorage.getItem('zpp_abrp_tok') || 'c95c6cdc-8e05-46ad-98b8-396849c728f5';
-    const key = '32b2162f-9599-4647-8139-66e9f9528370';
-    try {
-      const host = ['api', 'iternio', 'com'].join('.');
-      const res = await fetch(`https://${host}/1/tlm/get_telemetry?api_key=${key}&token=${encodeURIComponent(tok)}&_=${Date.now()}`);
-      const js = await res.json();
-      const tlm = js?.result?.telemetry || js?.result || js;
-      const liveSoc = tlm?.soc ?? tlm?.battery_soc ?? js?.result?.last_telemetry?.soc;
-      const activeFrame = Boolean(tlm?.utc || tlm?.odometer || tlm?.voltage || tlm?.is_charging !== undefined);
-      if (isAuto && typeof liveSoc === 'number' && liveSoc >= 0 && activeFrame) {
-        applySoc(liveSoc);
-        if (typeof tlm.odometer === 'number') localStorage.setItem('zpp_km', String(Math.round(tlm.odometer)));
-      }
-    } catch (_) {}
-  };
-
-  window.updSoc = (v) => { if (isAuto) applySoc(v); };
-
-  window.addEventListener('DOMContentLoaded', () => {
-    renderToggle();
-    const el = document.getElementById('soc');
-    if (el) {
-      const switchManual = () => {
-        if (isAuto) { isAuto = false; renderToggle(); }
-      };
-      el.addEventListener('pointerdown', switchManual);
-      el.addEventListener('keydown', switchManual);
-    }
-    syncAbrpLive();
-    setInterval(() => { if (isAuto) syncAbrpLive(); }, 15000);
+  const tr = T[document.getElementById('trip').value] || Object.values(T)[0];
+  const soc0 = Number(document.getElementById('soc').value || 77), wh = Number(document.getElementById('conso').value || 145), tarif = Number(document.getElementById('tarif').value || 0.30), isAR = document.getElementById('ar').checked;
+  const dist = tr.km * (isAR ? 2 : 1), kwhTot = (dist * wh) / 1000, kwhDispo = (soc0 / 100) * 33.2, kwhNeed = Math.max(0, (kwhTot - kwhDispo) + (0.20 * 33.2));
+  document.getElementById('kDist').textContent = dist + ' km'; document.getElementById('kEner').textContent = kwhTot.toFixed(1).replace('.', ',') + ' kWh';
+  document.getElementById('kRech').textContent = (kwhNeed > 0.5 ? '+' + kwhNeed.toFixed(1).replace('.', ',') : '0,0') + ' kWh'; document.getElementById('kCout').textContent = (kwhNeed * tarif).toFixed(2).replace('.', ',') + ' €';
+  let steps = tr.steps.map(s => ({...s}));
+  if(isAR && tr.km > 0) steps = steps.concat([...steps].reverse().slice(1).map(s => ({n: s.n + ' (Retour)', k: tr.km + (tr.km - s.k), r: s.r, g: s.g})));
+  let cur = soc0, prev = 0, stops = [], rows = '';
+  steps.forEach((s, i) => {
+    const seg = Math.max(0, s.k - prev); prev = s.k; const arr = Math.round(cur - (((seg * wh) / 1000) / 33.2) * 100);
+    let bdg = i === 0 ? `<span style="color:#38bdf8">Départ : ${Math.round(cur)}%</span>` : (arr >= 25 ? `<span style="color:#4ade80">🟢 Arrivée ~${arr}%</span>` : (arr >= 20 ? `<span style="color:#fbbf24">🟡 Arrivée ~${arr}%</span>` : ''));
+    if(i > 0 && arr < 20){ const add = Math.max(2, ((35 - arr) / 100) * 33.2), min = Math.round((add / 18.5) * 60); stops.push(`${s.n} (+${add.toFixed(1).replace('.', ',')} kWh · ~${min} min)`); bdg = `<span style="color:#f87171">🔴 ~${arr}% → +${add.toFixed(1).replace('.', ',')} kWh (~${min} min)</span>`; cur = 35; } else if(i > 0) cur = arr;
+    rows += `<tr><td><b>${s.k} km</b></td><td>${s.n}<br><small style="color:#94a3b8">${s.r} ${s.g ? '· ' + s.g : ''}</small></td><td>${bdg}</td></tr>`;
   });
-})();
-</script>
-
-<script>
-window.addEventListener('DOMContentLoaded',()=>{
-  if(typeof T!=='undefined'&&T.t1){T.t1.km=144;const o=document.querySelector('#trip option[value="t1"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 144 km';}
-  if(typeof T!=='undefined'&&T.t2){T.t2.km=136;const o=document.querySelector('#trip option[value="t2"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 136 km';}
-  if(typeof T!=='undefined'&&T.t3){T.t3.km=329;const o=document.querySelector('#trip option[value="t3"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 329 km';}
-  if(typeof T!=='undefined'&&T.t4){T.t4.km=204;const o=document.querySelector('#trip option[value="t4"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 204 km';}
-  if(typeof T!=='undefined'&&T.t5){T.t5.km=390;const o=document.querySelector('#trip option[value="t5"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 390 km';}
-  if(typeof T!=='undefined'&&T.t6){T.t6.km=273;const o=document.querySelector('#trip option[value="t6"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 273 km';}
-  if(typeof T!=='undefined'&&T.t7){T.t7.km=221;const o=document.querySelector('#trip option[value="t7"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 221 km';}
-  if(typeof T!=='undefined'&&T.t8){T.t8.km=619;const o=document.querySelector('#trip option[value="t8"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 619 km';}
-  if(typeof T!=='undefined'&&T.t9){T.t9.km=275;const o=document.querySelector('#trip option[value="t9"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 275 km';}
-  if(typeof T!=='undefined'&&T.t10){T.t10.km=2203002424;const o=document.querySelector('#trip option[value="t10"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 2203002424 km';}
-  if(typeof T!=='undefined'&&T.t11){T.t11.km=2203002424;const o=document.querySelector('#trip option[value="t11"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 2203002424 km';}
-  if(typeof upd==='function')upd();
-});
-</script>
-</body></html>
+  document.getElementById('tb').innerHTML = rows;
+  const v = document.getElementById('verdict');
+  v.innerHTML = stops.length === 0 ? `✅ <span style="color:#4ade80">Réalisable sans recharge</span> depuis <b>${soc0}%</b> — Arrivée ~<b>${Math.round(cur)}%</b> (SOH 81%).` : `⚡ <span style="color:#fbbf24">Recharge requise depuis ${soc0}% :</span> ${stops.join(' · ')} → Arrivée ~<b>${Math.round(cur)}%</b>.`;
+}
+upd();
+</script></body></html>
