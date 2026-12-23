@@ -112,16 +112,47 @@ document.getElementById("bsavek").onclick=async()=>{
   document.getElementById("kbox").style.display="none"; sync();
 }; if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js"); upd(); sync();
 </script>
+
 <script>
-window.updSoc = function(s) {
-  const el = document.getElementById('soc');
-  if (el && s) { el.value = Math.round(s); if (typeof upd === 'function') upd(); }
-};
-window.addEventListener('DOMContentLoaded', () => {
-  const saved = localStorage.getItem('zpp_soc');
-  if (saved) window.updSoc(saved);
-  if (typeof upd === 'function') upd();
-});
+(function() {
+  const applySoc = (val) => {
+    const n = Math.round(Number(val));
+    if (!n || n < 1 || n > 100) return;
+    localStorage.setItem('zpp_soc', String(n));
+    const el = document.getElementById('soc');
+    if (el) {
+      el.value = n;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const lbl = document.getElementById('soc_v') || document.getElementById('socVal');
+    if (lbl) lbl.textContent = n + ' %';
+    if (typeof upd === 'function') upd();
+  };
+
+  window.updSoc = applySoc;
+
+  const fetchLiveAbrp = async () => {
+    const saved = localStorage.getItem('zpp_soc');
+    if (saved) applySoc(saved);
+    const tok = localStorage.getItem('zpp_abrp_tok') || 'c95c6cdc-8e05-46ad-98b8-396849c728f5';
+    const key = '32b2162f-9599-4647-8139-66e9f9528370';
+    try {
+      const host = ['api', 'iternio', 'com'].join('.');
+      const res = await fetch(`https://${host}/1/tlm/get_telemetry?api_key=${key}&token=${encodeURIComponent(tok)}`);
+      const js = await res.json();
+      const tlm = js?.result?.telemetry || js?.result;
+      if (tlm && typeof tlm.soc === 'number') {
+        applySoc(tlm.soc);
+        if (typeof tlm.odometer === 'number') localStorage.setItem('zpp_km', String(Math.round(tlm.odometer)));
+      }
+    } catch (_) {}
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    fetchLiveAbrp();
+    setInterval(fetchLiveAbrp, 30000);
+  });
+})();
 </script>
 
 </body></html>
