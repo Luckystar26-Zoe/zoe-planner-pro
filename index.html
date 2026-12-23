@@ -113,9 +113,19 @@ document.getElementById("bsavek").onclick=async()=>{
 }; if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js"); upd(); sync();
 </script>
 
+
 <script>
 (function() {
-  const applySoc = (val) => {
+  let manualOverride = false;
+  const setBadge = (modeTxt, col) => {
+    document.querySelectorAll('label, span, div').forEach(el => {
+      if (el.children.length === 0 && el.textContent.includes('Batterie départ')) {
+        el.innerHTML = `Batterie départ (%) — <span style="color:${col};font-weight:700">${modeTxt}</span>`;
+      }
+    });
+  };
+
+  const applySoc = (val, isLive = false) => {
     const n = Math.round(Number(val));
     if (!n || n < 1 || n > 100) return;
     localStorage.setItem('zpp_soc', String(n));
@@ -126,31 +136,37 @@ document.getElementById("bsavek").onclick=async()=>{
     }
     const lbl = document.getElementById('soc_v') || document.getElementById('socVal');
     if (lbl) lbl.textContent = n + ' %';
+    if (isLive) setBadge('🟢 ABRP Live', '#4ade80');
     if (typeof upd === 'function') upd();
   };
 
-  window.updSoc = applySoc;
+  window.updSoc = (v) => { manualOverride = false; applySoc(v, true); };
 
-  const fetchLiveAbrp = async () => {
-    const saved = localStorage.getItem('zpp_soc');
-    if (saved) applySoc(saved);
+  const fetchLiveAbrp = async (force = false) => {
+    if (manualOverride && !force) return;
+    if (force) manualOverride = false;
     const tok = localStorage.getItem('zpp_abrp_tok') || 'c95c6cdc-8e05-46ad-98b8-396849c728f5';
     const key = '32b2162f-9599-4647-8139-66e9f9528370';
     try {
       const host = ['api', 'iternio', 'com'].join('.');
-      const res = await fetch(`https://${host}/1/tlm/get_telemetry?api_key=${key}&token=${encodeURIComponent(tok)}`);
+      const res = await fetch(`https://${host}/1/tlm/get_telemetry?api_key=${key}&token=${encodeURIComponent(tok)}&_=${Date.now()}`);
       const js = await res.json();
-      const tlm = js?.result?.telemetry || js?.result;
-      if (tlm && typeof tlm.soc === 'number') {
-        applySoc(tlm.soc);
+      const tlm = js?.result?.telemetry || js?.result || js;
+      const liveSoc = tlm?.soc ?? tlm?.battery_soc;
+      if (typeof liveSoc === 'number' && liveSoc > 0) {
+        applySoc(liveSoc, true);
         if (typeof tlm.odometer === 'number') localStorage.setItem('zpp_km', String(Math.round(tlm.odometer)));
       }
     } catch (_) {}
   };
 
   window.addEventListener('DOMContentLoaded', () => {
-    fetchLiveAbrp();
-    setInterval(fetchLiveAbrp, 30000);
+    const el = document.getElementById('soc');
+    if (el) {
+      el.addEventListener('pointerdown', () => { manualOverride = true; setBadge('✏️ Manuel (simulation)', '#fbbf24'); });
+    }
+    fetchLiveAbrp(true);
+    setInterval(() => fetchLiveAbrp(false), 15000);
   });
 })();
 </script>
