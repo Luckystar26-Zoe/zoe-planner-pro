@@ -76,19 +76,4 @@ async function planFree(){
 }
 window.addEventListener('load',()=>{if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v='+Date.now()).catch(()=>{});initMap();loadTrips();const sv=localStorage.getItem('zpp_soc')||'28';document.getElementById('soc').value=sv;updSoc(sv);});
 </script>
-<script>
-window.addEventListener('DOMContentLoaded', () => {
-  const sel = document.getElementById('tripSel') || document.querySelector('select');
-  if (sel && sel.options.length === 0 && typeof TRIPS !== 'undefined' && Array.isArray(TRIPS)) {
-    TRIPS.forEach((t, i) => {
-      const o = document.createElement('option');
-      o.value = i; o.textContent = `${t.id || 'T'+(i+1)} — ${t.nom || t.name} (${t.km} km)`;
-      sel.appendChild(o);
-    });
-    if (typeof calc === 'function') calc();
-  }
-});
-</script>
-
-
 </body></html>
