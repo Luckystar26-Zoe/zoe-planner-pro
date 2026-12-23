@@ -13,7 +13,8 @@
   .kpi{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;text-align:center}
   .kpi .v{font-size:20px;font-weight:800;color:#38bdf8}.kpi .l{font-size:11px;color:#94a3b8;margin-top:2px}
   table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 8px;border-bottom:1px solid #334155;text-align:left;vertical-align:middle}th{color:#94a3b8;font-size:11px;text-transform:uppercase}
-</style></head><body><div class="wrap">
+</style><link rel="stylesheet" href="./zoe_theme.css?v=1798042520">
+</head><body><div class="wrap">
   <div class="card"><div class="grid">
     <div><label>Itinéraire certifié</label><select id="trip" onchange="upd()"><option value="t1">Trajet 1 — Plug Inn Fast Charge Montagnat • 144 km</option><option value="t2">Trajet 2 — Plug Inn Fast Charge Villefranche-sur-Saône • 136 km</option><option value="t3">Trajet 3 — Plug Inn Fast Charge Saulieu • 329 km</option><option value="t4">Trajet 4 — Atlante Le Chapeau Rouge Issoire • 204 km</option><option value="t5">Trajet 5 — Steven Montbéliard • 390 km</option><option value="t6">Trajet 6 — Vivien Champvert • 273 km</option><option value="t7">Trajet 7 — Chrichri Cusset • 221 km</option><option value="t8">Trajet 8 — Gilou Pouzac • 619 km</option><option value="t9">Trajet 9 — Plug Inn Fast Charge Dole • 275 km</option><option value="t10">Trajet 10 — Oraison (04700) (268 km)</option><option value="t11">Trajet 11 — Saint-Porchaire (17250) (597 km)</option><option value="libre">Trajet Libre personnalisé (100 km)</option></select></div>
     <div><label><span>Batterie (%)</span><span id="socMode" onclick="toggleMode()" style="cursor:pointer;padding:2px 6px;border-radius:5px;background:#064e3b;color:#4ade80;font-size:10.5px">OBD Auto</span></label><input id="soc" type="number" min="0" max="100" value="92" oninput="setManual();upd()"></div>
