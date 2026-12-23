@@ -49,7 +49,7 @@
 </div>
 <script>
 const CAP=33.2, HOME={n:"Domicile (Châteauneuf)",lat:45.2355,lon:4.9655,r:.15,net:"Domicile"};
-const T={    t1: {"name": "Trajet 1 — Plug Inn Fast Charge Montagnat • 144 km", "km": 144, "steps": []},
+var T={    t1: {"name": "Trajet 1 — Plug Inn Fast Charge Montagnat • 144 km", "km": 144, "steps": []},
   t2: {"name": "Trajet 2 — Plug Inn Fast Charge Villefranche-sur-Saône • 136 km", "km": 136, "steps": []},
   t3: {"name": "Trajet 3 — Plug Inn Fast Charge Saulieu • 329 km", "km": 329, "steps": []},
   t4: {"name": "Trajet 4 — Atlante Le Chapeau Rouge Issoire • 204 km", "km": 204, "steps": []},
@@ -193,4 +193,20 @@ document.getElementById("bsavek").onclick=async()=>{
 })();
 </script>
 
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+  if(typeof T!=='undefined'&&T.t1){T.t1.km=144;const o=document.querySelector('#trip option[value="t1"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 144 km';}
+  if(typeof T!=='undefined'&&T.t2){T.t2.km=136;const o=document.querySelector('#trip option[value="t2"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 136 km';}
+  if(typeof T!=='undefined'&&T.t3){T.t3.km=329;const o=document.querySelector('#trip option[value="t3"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 329 km';}
+  if(typeof T!=='undefined'&&T.t4){T.t4.km=204;const o=document.querySelector('#trip option[value="t4"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 204 km';}
+  if(typeof T!=='undefined'&&T.t5){T.t5.km=390;const o=document.querySelector('#trip option[value="t5"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 390 km';}
+  if(typeof T!=='undefined'&&T.t6){T.t6.km=273;const o=document.querySelector('#trip option[value="t6"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 273 km';}
+  if(typeof T!=='undefined'&&T.t7){T.t7.km=221;const o=document.querySelector('#trip option[value="t7"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 221 km';}
+  if(typeof T!=='undefined'&&T.t8){T.t8.km=619;const o=document.querySelector('#trip option[value="t8"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 619 km';}
+  if(typeof T!=='undefined'&&T.t9){T.t9.km=275;const o=document.querySelector('#trip option[value="t9"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 275 km';}
+  if(typeof T!=='undefined'&&T.t10){T.t10.km=2203002424;const o=document.querySelector('#trip option[value="t10"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 2203002424 km';}
+  if(typeof T!=='undefined'&&T.t11){T.t11.km=2203002424;const o=document.querySelector('#trip option[value="t11"]');if(o&&!o.textContent.includes('km'))o.textContent+=' • 2203002424 km';}
+  if(typeof upd==='function')upd();
+});
+</script>
 </body></html>
