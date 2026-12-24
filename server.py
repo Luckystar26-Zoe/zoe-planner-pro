@@ -1,5 +1,5 @@
 # === API DISPONIBILITE TEMPS REEL BORNES (/live_bornes) ===
-import urllib.request as _ur, urllib.parse as _up, json as _js, time as _tm, re as _re
+import re, urllib.request as _ur, urllib.parse as _up, json as _js, time as _tm, re as _re
 _LIVE_CACHE = {"ts": 0, "data": {}}
 def get_live_irve(steps_raw):
     now = _tm.time()
@@ -23,7 +23,8 @@ def get_live_irve(steps_raw):
             res = _js.loads(_ur.urlopen(_ur.Request(ep + _up.quote(f"code_postal='{cp}'"), headers={"User-Agent": "ZoePlannerPAN/1.0"}), timeout=5).read())
             recs = res.get("results", [])
             if recs:
-                tot = sum(int(x.get("nbre_pdc") or 1) for x in recs)
+                recs_t2 = [x for x in recs if str(x.get("prise_type_2","")).lower() == "true" or re.search(r"t2s|t2a|type\s*2", str(x), re.I)]
+                tot = sum(int(x.get("nbre_pdc") or 1) for x in recs_t2)
                 op = (recs[0].get("nom_amenageur") or recs[0].get("nom_operateur") or "IRVE").strip()
                 out[cp] = {"status": "free", "free": tot, "total": tot, "op": op, "pan": pan_ok}
         except Exception:
