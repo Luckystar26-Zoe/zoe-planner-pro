@@ -48,20 +48,24 @@ function render(){
   const saved=localStorage.getItem('zpp_trip');if(saved&&T[saved])s.value=saved;
   render();
 })();
-</script><script>
+</script>
+<script>
 (function(){
   const CAP = 33.2;
+  const fmt = (v, d=1) => v.toFixed(d).replace('.', ',');
   function upd(){
     const ins = [...document.querySelectorAll('input')];
     const cb = ins.find(i => i.type === 'checkbox');
     const nums = ins.filter(i => i.type === 'number' || i.type === 'text');
-    const soc0 = parseFloat(nums[0]?.value) || 99;
-    const conso = parseFloat(nums[1]?.value) || 145;
+    const soc0 = parseFloat((nums[0]?.value||'99').replace(',','.')) || 99;
+    const conso = parseFloat((nums[1]?.value||'145').replace(',','.')) || 145;
+    const prix = parseFloat((nums[2]?.value||'0.30').replace(',','.')) || 0.30;
     const ar = cb ? cb.checked : true;
     const rows = [...document.querySelectorAll('tr, .step-row, .etape-row, [class*="row"]')].filter(r => /^\d+\s*km/i.test((r.innerText||'').trim()));
     if(!rows.length) return;
     const kms = rows.map(r => parseFloat((r.innerText.match(/^(\d+(?:[.,]\d+)?)\s*km/i)||[0,0])[1].replace(',','.'))||0);
     const maxKm = Math.max(...kms);
+    const totalKm = ar ? maxKm : maxKm;
     let peak = false;
     rows.forEach((r, idx) => {
       const km = kms[idx];
@@ -69,15 +73,30 @@ function render(){
       let dist = peak && km < maxKm ? (2 * maxKm - km) : km;
       if(!ar && peak && km < maxKm) dist = km;
       const soc = Math.max(0, Math.round(soc0 - (dist * conso / 1000) / CAP * 100));
-      const col = soc >= 40 ? '#6ee7b7' : (soc >= 20 ? '#fcd34d' : '#fca5a5');
+      const col = soc >= 40 ? '#6ee7b7' : (soc >= 15 ? '#fcd34d' : '#fca5a5');
       const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
       let n;
       while(n = w.nextNode()){
-        if(/Passage|Départ|Arrivée|\(\d+\s*%\)/i.test(n.nodeValue)){
+        if(/Passage|Départ|Arrivée|Demi-tour|\(\d+\s*%\)/i.test(n.nodeValue)){
           const lbl = idx === 0 ? 'Départ' : (idx === rows.length - 1 ? 'Arrivée' : (km === maxKm ? 'Demi-tour' : 'Passage'));
           n.nodeValue = lbl + ' (' + soc + ' %)';
           if(n.parentElement) n.parentElement.style.color = col;
         }
+      }
+    });
+    const reqKwh = totalKm * conso / 1000;
+    const dispKwh = Math.max(0, (soc0 - 15) / 100 * CAP);
+    const chgKwh = Math.max(0, reqKwh - dispKwh);
+    const cost = chgKwh * prix;
+    document.querySelectorAll('div, span, p, h2, h3, strong').forEach(el => {
+      if(el.children.length) return;
+      const t = el.textContent.trim();
+      if(/^\d+[.,]\d+\s*kWh$/.test(t)){
+        const pTxt = (el.parentElement?.innerText || '');
+        if(/Recharge/i.test(pTxt)) el.textContent = fmt(chgKwh, 1) + ' kWh';
+        else if(/Énergie/i.test(pTxt)) el.textContent = fmt(reqKwh, 1) + ' kWh';
+      } else if(/^\d+[.,]\d+\s*€$/.test(t)){
+        el.textContent = fmt(cost, 2) + ' €';
       }
     });
   }
