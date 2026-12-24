@@ -107,4 +107,38 @@ function render(){
   document.addEventListener('change', upd);
 })();
 </script>
+<script>
+(function(){
+  let tripsCache = null;
+  async function loadTrips(){
+    if(tripsCache) return tripsCache;
+    try { const r = await fetch('./trips_zoe.json'); tripsCache = await r.json(); } catch(e){}
+    return tripsCache;
+  }
+  async function tagT2Badges(){
+    const db = await loadTrips();
+    if(!db) return;
+    const sel = document.querySelector('select');
+    const tripKey = sel ? sel.value : 't1';
+    const steps = (db[tripKey] && db[tripKey].steps) ? db[tripKey].steps : [];
+    const rows = document.querySelectorAll('tbody tr, .step-row, tr');
+    let stepIdx = 0;
+    rows.forEach(tr => {
+      if(!tr.querySelector('td')) return;
+      const st = steps[stepIdx++];
+      const conn = st ? String(st.n || '').trim().toUpperCase() : '';
+      const badges = [...tr.querySelectorAll('span, div, button')].filter(el => /\d+\/\d+\s*PDC/i.test(el.textContent));
+      badges.forEach(b => {
+        if(conn !== 'T2S' && conn !== 'T2A'){
+          b.style.display = 'none';
+        } else if(!b.textContent.includes(conn)){
+          b.textContent = b.textContent.replace(/(PDC)/i, '$1 ' + conn);
+          b.title = conn === 'T2A' ? 'Câble Type 2 attaché à la borne (22 kW AC)' : 'Socle Type 2 avec obturateurs (22 kW AC)';
+        }
+      });
+    });
+  }
+  setInterval(tagT2Badges, 700);
+})();
+</script>
 </body></html>
