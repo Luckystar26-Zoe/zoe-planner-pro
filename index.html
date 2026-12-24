@@ -79,8 +79,8 @@ function render(){
       const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
       let n;
       while(n = w.nextNode()){
-        if(/Passage|Départ|Arrivée|Demi-tour|\(\d+\s*%\)/i.test(n.nodeValue)){
-          const lbl = idx === 0 ? 'Départ' : (idx === rows.length - 1 ? 'Arrivée' : (km === maxKm ? 'Demi-tour' : 'Passage'));
+        if(/Étape|Passage|Départ|Arrivée|Demi-tour|Destination|\(\d+\s*%\)/i.test(n.nodeValue)){
+          const isTossiat = /tesla|tossiat/i.test(r.innerText); const lbl = idx === 0 ? 'Départ' : (idx === rows.length - 1 ? 'Arrivée' : (km === maxKm ? (isTossiat ? 'Demi-tour' : 'Destination') : 'Étape'));
           n.nodeValue = lbl + ' (' + soc + ' %)';
           if(n.parentElement) n.parentElement.style.color = col;
         }
