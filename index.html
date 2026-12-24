@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="fr"><head>
 <meta name="theme-color" content="#0284c7">
 <link rel="manifest" href="./manifest.json?v=1798053024">
-<link rel="apple-touch-icon" sizes="512x512" href="./planner-icon.png?v=1798076477">
-<link rel="icon" type="image/png" href="./planner-icon.png?v=1798076477">
+<link rel="apple-touch-icon" sizes="512x512" href="./planner-icon.png?v=1798076902">
+<link rel="icon" type="image/png" href="./planner-icon.png?v=1798076902">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>🚀 ZOE Planner Pro</title><script src="./zoe_shared.js"></script>
 <script>
@@ -21,6 +21,7 @@ function fmtStep(txt,isEnd){
     if(ms){l1=ms[1].trim();l2=addr.slice(ms[0].length).trim();}
   }
   if(!l1){for(const [rx,nom] of OFFICIAL){if(rx.test(s)){l1=nom;break;}}}
+  if(l1&&/Lidl|Intermarch|Auchan|Super U|Carrefour|Leclerc/i.test(lgHtml))l1=l1.replace(/\b(?:Lidl|Aldi|Intermarch[eé]|E\.?Leclerc|Carrefour|Auchan|Super\s*U|Syst[eè]me\s*U|Netto|Casino|Monoprix)\b/gi,'').replace(/^[-—·,\s]+|[-—·,\s]+$/g,'').replace(/\s{2,}/g,' ').trim();
   return '<span style="display:inline-flex;flex-direction:column;gap:2px;line-height:1.25"><span style="display:inline-flex;align-items:center;gap:5px">'+lgHtml+'<b>'+l1+'</b></span><span style="color:var(--muted);font-size:11.5px">'+l2+'</span></span>';
 }
 function toggleAuto(){isAuto=!isAuto;document.getElementById('btnAuto').style.background=isAuto?'#059669':'#475569';document.getElementById('btnAuto').textContent=isAuto?'OBD Auto':'Manuel';render();}
