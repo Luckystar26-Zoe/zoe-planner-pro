@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ZOE Planner Pro</title>
-<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./planner-icon.png?v=1798089384"><link rel="stylesheet" href="./zoe_theme.css"></head>
+<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./planner-icon.png?v=1798089641"><link rel="stylesheet" href="./zoe_theme.css"></head>
 <body><div class="wrap" style="max-width:1480px;width:96vw;margin:0 auto">
 <div class="kpis" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px">
   <div class="card"><div style="font-size:12px;color:var(--muted)">Distance</div><div id="kDist" style="font-size:20px;font-weight:800">-</div></div>
@@ -36,7 +36,7 @@ function render(){
     if(i===0)badge='<span style="color:#38bdf8;font-weight:700;font-size:12px">Départ ('+Math.round(soc)+' %)</span>';
     else if(i===arr.length-1)badge='<span style="color:#34d399;font-weight:700;font-size:12px">Arrivée ('+Math.max(15,Math.round(((cur+res)/cap)*100))+' %)</span>';
     else if(isChg&&cur<cap*0.25){const add=Math.min(cap-res-cur,need);if(add>0.5){cur+=add;badge='<span style="background:#0284c7;color:#fff;padding:3px 9px;border-radius:6px;font-size:11.5px;font-weight:800">⚡ Recharger +'+add.toFixed(1).replace('.',',')+' kWh ('+(s.n||'T2S')+')</span>';}}
-    const [main,srv,opt,cOp]=window.ZOE_FMT(s.r,i===0||i===arr.length-1).split('|||');
+    const [main,srv,opt,cOp]=window.ZOE_FMT(s.r,i===0||i===arr.length-1,s.n,s.pause_only).split('|||');
     const opts=[srv,opt].filter(Boolean).join(' ');
     return '<tr><td style="white-space:nowrap"><b>'+s.k+' km</b></td><td><div class="rowline">'+(main||'')+'</div></td><td><div class="taggrp" style="flex-wrap:nowrap;white-space:nowrap">'+(opts||'-')+'</div></td><td style="text-align:right;white-space:nowrap"><span style="display:inline-flex;align-items:center;justify-content:flex-end;gap:6px">'+(cOp||'')+badge+'</span></td></tr>';
   }).join('');
