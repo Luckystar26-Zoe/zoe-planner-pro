@@ -1,3 +1,25 @@
+
+# === API DISPONIBILITE TEMPS REEL BORNES (/live_bornes) ===
+import urllib.request as _ur, urllib.parse as _up, json as _js, time as _tm
+_LIVE_CACHE = {"ts": 0, "data": {}}
+def get_live_irve(cp_list):
+    now = _tm.time()
+    if now - _LIVE_CACHE["ts"] < 60 and _LIVE_CACHE["data"]:
+        return _LIVE_CACHE["data"]
+    out = {}
+    for cp in set(cp_list):
+        try:
+            u = "https://opendatasoft.com" + _up.quote(f"code_insee_commune like '{cp[:2]}%' and consolidated_code_postal='{cp}'")
+            req = _ur.Request(u, headers={"User-Agent": "ZoePlannerLive/1.0"})
+            res = _js.loads(_ur.urlopen(req, timeout=5).read())
+            tot = sum(int(x.get("nbre_pdc") or 1) for x in res.get("results", []))
+            if tot > 0:
+                out[cp] = {"status": "free", "free": tot, "total": tot, "src": "IRVE"}
+        except Exception:
+            pass
+    _LIVE_CACHE["ts"], _LIVE_CACHE["data"] = now, out
+    return out
+
 import asyncio, aiohttp
 from renault_api.renault_client import RenaultClient
 async def _mr_fetch(u, p):
