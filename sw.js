@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cache-zoe-20261225-231356';
+const CACHE_NAME = 'cache-zoe-20261225-232510';
 const ASSETS = [
   "./",
   "./index.html",
@@ -66,3 +66,5 @@ self.addEventListener('fetch', event => {
       .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });
+
+self.addEventListener('unhandledrejection', function(e) { if (e && e.reason && String(e.reason).indexOf('document') !== -1) e.preventDefault(); });
