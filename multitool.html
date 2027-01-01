@@ -395,38 +395,51 @@ async function zoePasteAndRun(textarea, runFn, logFn) {
 </script>
 <script id="zoe-dual-runner">
 (() => {
-  const isZshCmd = (s) => {
-    const t = (s || "").trim();
-    return /^(BUILD=|git\s+-C|grep\s|sed\s|cat\s|ls\s|curl\s|python3\s|for\s+\w+\s+in|echo\s)/.test(t)
-      || /\bgit\s+-C\b/.test(t);
-  };
+  const ZSH_RE = /^\s*(BUILD=|git\b|grep\b|sed\b|awk\b|cat\b|ls\b|curl\b|python3?\b|for\s+\w+\s+in\b|echo\s|rm\b|mv\b|cp\b|mkdir\b|chmod\b|lsof\b)/m;
+  const logBox = () => [...document.querySelectorAll("pre, div, section")].find(
+    el => el.children.length === 0 && /(prêt\.|zone vide|exécution|erreur)/i.test((el.textContent || "").slice(0, 120))
+  );
   const appendLog = (msg) => {
-    const stamp = new Date().toTimeString().slice(0, 8);
-    const box = [...document.querySelectorAll("pre, div")].find(
-      el => /prêt\.|zone vide|exécution/i.test((el.textContent || "").slice(0, 80)) && el.children.length === 0
-    );
-    if (box) box.textContent = (box.textContent ? box.textContent + "\n" : "") + "[" + stamp + "] " + msg;
+    const el = logBox();
+    if (!el) return;
+    const t = new Date().toTimeString().slice(0, 8);
+    el.textContent = (el.textContent ? el.textContent + "\n" : "") + "[" + t + "] " + msg;
   };
-  const wire = () => {
+  const intercept = async (ev) => {
     const ta = document.querySelector("textarea");
-    const runBtn = [...document.querySelectorAll("button")].find(b => /ex[ée]cuter\s*zone/i.test((b.textContent || "").trim()));
-    if (!ta || !runBtn || runBtn.dataset.zoeDualWired) return;
-    runBtn.dataset.zoeDualWired = "1";
-    runBtn.addEventListener("click", async (ev) => {
-      const code = ta.value || "";
-      if (!isZshCmd(code)) return;
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(code);
-        appendLog("Commande zsh détectée -> copiée dans le presse-papiers (colle dans Terminal).");
-      } catch (_) {
-        appendLog("Commande zsh détectée -> copie-la dans Terminal (pas de shell dans Safari).");
+    const code = (ta && ta.value) || "";
+    if (!ZSH_RE.test(code)) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    ev.stopImmediatePropagation();
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(code);
+        copied = true;
       }
-    }, true);
+    } catch (_) {}
+    appendLog(copied
+      ? "zsh -> presse-papiers OK (colle dans Terminal)."
+      : "zsh détecté -> copie manuelle dans Terminal (pas de shell dans Safari)."
+    );
   };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
-  else wire();
+  const attach = () => {
+    document.querySelectorAll("button").forEach((b) => {
+      const txt = (b.textContent || "").trim();
+      if (/ex[ée]cuter\s*zone|coller\s*&\s*ex/i.test(txt) && !b.dataset.zoeZshGuard) {
+        b.dataset.zoeZshGuard = "1";
+        b.addEventListener("click", intercept, true);
+        b.addEventListener("pointerdown", (e) => {
+          const ta = document.querySelector("textarea");
+          if (ta && ZSH_RE.test(ta.value || "")) e.stopImmediatePropagation();
+        }, true);
+      }
+    });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attach);
+  else attach();
+  new MutationObserver(attach).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 </body>
