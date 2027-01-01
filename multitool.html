@@ -195,6 +195,7 @@
             setShaPill(shortName, sha);
             log(`SHA ${shortName}@main = ${sha}`);
           } catch (err) {
+    const __detail = zoeFormatLogVal(err);
             setShaPill(shortName, 'indispo');
             log(`SHA ${shortName} indisponible : ${err && err.message ? err.message : err}`);
           }
@@ -329,6 +330,15 @@
         emit('ready', { headless: isHeadless });
       }
     })();
-  </script>
+  function zoeFormatLogVal(val) {
+  if (val === undefined) return "undefined";
+  if (val === null) return "null";
+  if (val instanceof Error) return val.name + ": " + val.message + (val.stack ? "\n" + val.stack : "");
+  if (typeof val === "object") {
+    try { return JSON.stringify(val, null, 2); } catch (_) { return String(val); }
+  }
+  return String(val);
+}
+</script>
 </body>
 </html>

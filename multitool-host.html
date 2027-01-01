@@ -70,7 +70,16 @@
     ></iframe>
   </main>
 
-  <script src="zoe_topbar_clean.js"></script>
+  <script src="zoe_topbar_clean.js">function zoeFormatLogVal(val) {
+  if (val === undefined) return "undefined";
+  if (val === null) return "null";
+  if (val instanceof Error) return val.name + ": " + val.message + (val.stack ? "\n" + val.stack : "");
+  if (typeof val === "object") {
+    try { return JSON.stringify(val, null, 2); } catch (_) { return String(val); }
+  }
+  return String(val);
+}
+</script>
   <script>
     (() => {
       const frame = document.getElementById("zoeMultitoolFrame");
@@ -98,7 +107,8 @@
         syncTopbarHeight();
         if (!frame) return;
         let doc;
-        try { doc = frame.contentDocument || frame.contentWindow?.document; } catch (_) { return; }
+        try { doc = frame.contentDocument || frame.contentWindow?.document; } catch (_) {
+    const __detail = zoeFormatLogVal(_); return; }
         if (!doc || !doc.head) return;
 
         const c = readHostColors();
