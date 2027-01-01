@@ -209,7 +209,7 @@ const tok = getToken();
 return {
   hasToken: Boolean(tok),
   tokenPreview: tok ? tok.slice(0, 8) + "..." + tok.slice(-4) : null,
-  hasApiKey: Boolean(getApiKey()),
+  hasApiKey: Boolean(((typeof getApiKey === "function" ? getApiKey : (window.zoeAbrpApiKey || (() => "")))()),
   telemetry: readBadgeTelemetry()
 };
 };
@@ -225,7 +225,7 @@ const tlm = {
   odometer: override.odometer ?? base.odo,
   is_charging: override.is_charging ?? 0
 };
-const apiKey = (override.api_key ?? getApiKey()).trim();
+const apiKey = (override.api_key ?? ((typeof getApiKey === "function" ? getApiKey : (window.zoeAbrpApiKey || (() => "")))()).trim();
 const params = { token, tlm: JSON.stringify(tlm) };
 if (apiKey) params.api_key = apiKey;
 const body = new URLSearchParams(params);
@@ -237,6 +237,7 @@ try {
   return { ok: false, error: String(err && err.message ? err.message : err), tlm };
 }
 };
+const getApiKey = (typeof getApiKey === "function") ? getApiKey : () => (localStorage.getItem("zoe_abrp_api_key") || localStorage.getItem("abrp_api_key") || "").trim();
 const readAbrpApiKey = () =>
   (localStorage.getItem("zoe_abrp_api_key") || localStorage.getItem("abrp_api_key") || "").trim();
 window.zoeAbrpApiKey = readAbrpApiKey;
