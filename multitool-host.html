@@ -8,21 +8,29 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="zoe_theme.css">
   <style>
+    :root { --zoe-topbar-h: 56px; }
     html, body {
       margin: 0;
       padding: 0;
+      min-height: 100%;
       height: 100%;
       overflow: hidden;
       background: var(--bg, #0b1220);
       color: var(--text, #e2e8f0);
     }
+    #zoe-topbar-slot {
+      position: relative;
+      z-index: 20;
+      background: var(--bg, #0b1220);
+    }
     .zoe-host-shell {
-      height: calc(100vh - 58px);
+      height: calc(100% - var(--zoe-topbar-h));
       width: 100%;
       padding: 0 16px 16px;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
+      background: var(--bg, #0b1220);
     }
     .zoe-host-card {
       flex: 1;
@@ -60,29 +68,35 @@
   <script>
     (() => {
       const frame = document.getElementById("zoeMultitoolFrame");
+      const slot = document.getElementById("zoe-topbar-slot");
+
+      function syncTopbarHeight() {
+        const header = slot?.querySelector("header, .zoe-topbar, nav");
+        const h = Math.ceil((header?.getBoundingClientRect().height || slot?.getBoundingClientRect().height || 56));
+        document.documentElement.style.setProperty("--zoe-topbar-h", `${h}px`);
+      }
 
       function getPalette() {
+        const cs = getComputedStyle(document.documentElement);
         const light = document.documentElement.dataset.theme === "light";
-        if (light) {
-          return {
-            bg: "#f8fafc",
-            surface: "#ffffff",
-            surfaceAlt: "#f1f5f9",
-            border: "#cbd5e1",
-            text: "#0f172a",
-            muted: "#475569",
-            accent: "#2563eb",
-            accentText: "#ffffff"
-          };
-        }
-        return {
-          bg: "#0b1220",
-          surface: "#111a2b",
-          surfaceAlt: "#0f172a",
-          border: "#243247",
-          text: "#e2e8f0",
-          muted: "#94a3b8",
-          accent: "#2563eb",
+        const pick = (name, fallback) => (cs.getPropertyValue(name).trim() || fallback);
+        return light ? {
+          bg: pick("--bg", "#f8fafc"),
+          surface: pick("--card", "#ffffff"),
+          surfaceAlt: pick("--surface-alt", "#f1f5f9"),
+          border: pick("--border", "#cbd5e1"),
+          text: pick("--text", "#0f172a"),
+          muted: pick("--muted", "#475569"),
+          accent: pick("--accent", "#2563eb"),
+          accentText: "#ffffff"
+        } : {
+          bg: pick("--bg", "#0b1220"),
+          surface: pick("--card", "#111a2b"),
+          surfaceAlt: pick("--surface-alt", "#0f172a"),
+          border: pick("--border", "#243247"),
+          text: pick("--text", "#e2e8f0"),
+          muted: pick("--muted", "#94a3b8"),
+          accent: pick("--accent", "#2563eb"),
           accentText: "#ffffff"
         };
       }
@@ -116,10 +130,6 @@
             font-size: 13px !important;
             padding: 7px 12px !important;
             cursor: pointer !important;
-            transition: background 0.15s ease, border-color 0.15s ease !important;
-          }
-          button:hover, .btn:hover {
-            border-color: ${p.accent} !important;
           }
           button:first-of-type {
             background: ${p.accent} !important;
@@ -131,27 +141,16 @@
             color: ${p.text} !important;
             border: 1px solid ${p.border} !important;
             border-radius: 10px !important;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-          }
-          .badge, .pill, [class*="status"], [class*="badge"] {
-            background: ${p.surfaceAlt} !important;
-            color: ${p.muted} !important;
-            border: 1px solid ${p.border} !important;
-            border-radius: 999px !important;
           }
         `;
       }
 
       function syncFrameTheme() {
+        syncTopbarHeight();
         if (!frame) return;
         let doc;
-        try {
-          doc = frame.contentDocument || frame.contentWindow?.document;
-        } catch (_) {
-          return;
-        }
+        try { doc = frame.contentDocument || frame.contentWindow?.document; } catch (_) { return; }
         if (!doc || !doc.head) return;
-
         let styleEl = doc.getElementById("zoe-host-skin");
         if (!styleEl) {
           styleEl = doc.createElement("style");
@@ -161,22 +160,19 @@
         styleEl.textContent = buildInjectedCss();
       }
 
+      window.addEventListener("resize", syncTopbarHeight);
       frame?.addEventListener("load", syncFrameTheme);
-
       window.addEventListener("message", (ev) => {
-        const data = ev && ev.data;
-        if (!data || data.source !== "multitool-core") return;
-        if (data.type === "ready") {
+        if (ev?.data?.source === "multitool-core" && ev.data.type === "ready") {
           frame.dataset.ready = "1";
           syncFrameTheme();
         }
       });
-
-      const obs = new MutationObserver(syncFrameTheme);
-      obs.observe(document.documentElement, {
+      new MutationObserver(syncFrameTheme).observe(document.documentElement, {
         attributes: true,
         attributeFilter: ["data-theme", "data-zoe-theme-mode"]
       });
+      requestAnimationFrame(syncTopbarHeight);
     })();
   </script>
 </body>
