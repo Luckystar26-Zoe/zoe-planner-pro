@@ -393,5 +393,41 @@ async function zoePasteAndRun(textarea, runFn, logFn) {
   else bind();
 })();
 </script>
+<script id="zoe-dual-runner">
+(() => {
+  const isZshCmd = (s) => {
+    const t = (s || "").trim();
+    return /^(BUILD=|git\s+-C|grep\s|sed\s|cat\s|ls\s|curl\s|python3\s|for\s+\w+\s+in|echo\s)/.test(t)
+      || /\bgit\s+-C\b/.test(t);
+  };
+  const appendLog = (msg) => {
+    const stamp = new Date().toTimeString().slice(0, 8);
+    const box = [...document.querySelectorAll("pre, div")].find(
+      el => /prêt\.|zone vide|exécution/i.test((el.textContent || "").slice(0, 80)) && el.children.length === 0
+    );
+    if (box) box.textContent = (box.textContent ? box.textContent + "\n" : "") + "[" + stamp + "] " + msg;
+  };
+  const wire = () => {
+    const ta = document.querySelector("textarea");
+    const runBtn = [...document.querySelectorAll("button")].find(b => /ex[ée]cuter\s*zone/i.test((b.textContent || "").trim()));
+    if (!ta || !runBtn || runBtn.dataset.zoeDualWired) return;
+    runBtn.dataset.zoeDualWired = "1";
+    runBtn.addEventListener("click", async (ev) => {
+      const code = ta.value || "";
+      if (!isZshCmd(code)) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(code);
+        appendLog("Commande zsh détectée -> copiée dans le presse-papiers (colle dans Terminal).");
+      } catch (_) {
+        appendLog("Commande zsh détectée -> copie-la dans Terminal (pas de shell dans Safari).");
+      }
+    }, true);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+  else wire();
+})();
+</script>
 </body>
 </html>
