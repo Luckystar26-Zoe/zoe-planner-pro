@@ -196,6 +196,10 @@
     soh: 81,
     odometer: 162259,
     is_charging: 0,
+    power: 0,
+    speed: 0,
+    lat: 45.216,
+    lon: 5.069,
     source: "fallback_12v_31dec_night"
   };
 
@@ -241,7 +245,11 @@
       soc: override.soc ?? base.soc,
       soh: override.soh ?? base.soh,
       odometer: override.odometer ?? base.odo,
-      is_charging: override.is_charging ?? 0
+      is_charging: override.is_charging ?? 0,
+      power: override.power ?? 0,
+      speed: override.speed ?? 0,
+      lat: override.lat ?? FALLBACK_31DEC.lat,
+      lon: override.lon ?? FALLBACK_31DEC.lon
     };
     const params = { token, tlm: JSON.stringify(tlm) };
     if (apiKey) params.api_key = apiKey;
