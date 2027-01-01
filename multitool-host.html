@@ -237,6 +237,21 @@ try {
   return { ok: false, error: String(err && err.message ? err.message : err), tlm };
 }
 };
+const FALLBACK_31DEC = {
+  utc: 1767225540,
+  soc: 100,
+  soh: 81,
+  odometer: 162259,
+  is_charging: 0,
+  source: "fallback_12v_31dec_night"
+};
+window.zoeAbrpFallback31Dec = () => ({ ...FALLBACK_31DEC });
+window.zoeAbrpPushFallback = async () => {
+  if (typeof window.zoeAbrpPush !== "function") {
+    return { ok: false, error: "zoeAbrpPush absent" };
+  }
+  return window.zoeAbrpPush(FALLBACK_31DEC);
+};
 })();
 </script>
 </body>
