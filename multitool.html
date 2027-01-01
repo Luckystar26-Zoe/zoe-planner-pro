@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Multitool Core</title>
+  <style>
+    /* Zéro règle globale sur html/body : tout est scopé sous .mt-core */
+    .mt-core,
+    .mt-core *,
+    .mt-core *::before,
+    .mt-core *::after {
+      box-sizing: border-box;
+    }
+
+    .mt-core {
+      --mt-fg: var(--zoe-text, currentColor);
+      --mt-bg: var(--zoe-panel, transparent);
+      --mt-line: color-mix(in srgb, var(--mt-fg) 18%, transparent);
+      --mt-surface: color-mix(in srgb, var(--mt-fg) 5%, var(--mt-bg));
+      --mt-accent: var(--zoe-accent, currentColor);
+      --mt-radius: var(--zoe-radius, 8px);
+      --mt-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      color: var(--mt-fg);
+      background: var(--mt-bg);
+      font-family: var(--zoe-font, ui-sans-serif, system-ui, -apple-system, sans-serif);
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 12px;
+    }
+
+    /* Mode 100% invisible / headless (aucun élément visuel) */
+    .mt-core[data-headless="1"] {
+      display: none !important;
+    }
+
+    .mt-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      border: 1px solid var(--mt-line);
+      border-radius: var(--mt-radius);
+      background: var(--mt-surface);
+    }
+
+    .mt-btn {
+      appearance: none;
+      border: 1px solid var(--mt-line);
+      border-radius: calc(var(--mt-radius) - 2px);
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 12px;
+      padding: 5px 9px;
+      cursor: pointer;
+    }
+    .mt-btn:hover {
+      border-color: var(--mt-accent);
+    }
+    .mt-btn[hidden] {
+      display: none;
+    }
+
+    .mt-meta {
+      margin-left: auto;
+      font-family: var(--mt-mono);
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    .mt-area {
+      width: 100%;
+      min-height: 140px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--mt-line);
+      border-radius: var(--mt-radius);
+      background: var(--mt-surface);
+      color: inherit;
+      font-family: var(--mt-mono);
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    .mt-console {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--mt-line);
+      border-radius: var(--mt-radius);
+      background: var(--mt-surface);
+      font-family: var(--mt-mono);
+      font-size: 11.5px;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+
+    .mt-sha-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-family: var(--mt-mono);
+      font-size: 11px;
+    }
+
+    .mt-pill {
+      padding: 3px 8px;
+      border: 1px solid var(--mt-line);
+      border-radius: 999px;
+      background: var(--mt-surface);
+    }
+  </style>
+</head>
+<body>
+  <div id="mtCore" class="mt-core" data-headless="0">
+    <div class="mt-bar">
+      <button type="button" class="mt-btn" id="mt-paste-run">Coller &amp; Exécuter</button>
+      <button type="button" class="mt-btn" id="mt-exec">Exécuter zone</button>
+      <button type="button" class="mt-btn" id="mt-save">Sauvegarder</button>
+      <button type="button" class="mt-btn" id="mt-export">Export JSON</button>
+      <button type="button" class="mt-btn" id="mt-check-sha">Vérifier SHA</button>
+      <button type="button" class="mt-btn" id="mt-purge">Purger caches</button>
+      <button type="button" class="mt-btn" id="mt-clear">Effacer</button>
+      <button type="button" class="mt-btn" id="mt-install-pwa" hidden>Installer</button>
+      <span class="mt-meta" id="mt-mode">standalone</span>
+    </div>
+
+    <div class="mt-sha-row" id="mt-sha-bar">
+      <span class="mt-pill" data-repo="carnet-zoe">carnet-zoe: -</span>
+      <span class="mt-pill" data-repo="zoe-planner-pro">zoe-planner-pro: -</span>
+    </div>
+
+    <textarea id="mt-script" class="mt-area" spellcheck="false" placeholder="Script JS ou JSON d'état..."></textarea>
+    <div id="mt-console" class="mt-console">Prêt.</div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_SCRIPT = 'mt_core_script_v1';
+      const STORAGE_STATE = 'mt_core_state_v1';
+      const REPOS = ['Luckystar26-Zoe/carnet-zoe', 'Luckystar26-Zoe/zoe-planner-pro'];
+
+      const params = new URLSearchParams(location.search);
+      const isEmbed = window.parent !== window || params.get('embed') === '1';
+      const isHeadless = params.get('headless') === '1' || params.get('invisible') === '1';
+
+      const coreEl = document.getElementById('mtCore');
+      const areaEl = document.getElementById('mt-script');
+      const consoleEl = document.getElementById('mt-console');
+      const modeEl = document.getElementById('mt-mode');
+      const installBtn = document.getElementById('mt-install-pwa');
+
+      let deferredPrompt = null;
+
+      if (isHeadless) {
+        coreEl.dataset.headless = '1';
+      }
+      if (modeEl) {
+        modeEl.textContent = isHeadless ? 'headless' : (isEmbed ? 'embed' : 'standalone');
+      }
+
+      function emit(type, payload) {
+        if (window.parent !== window) {
+          window.parent.postMessage({ source: 'multitool-core', type, payload }, '*');
+        }
+      }
+
+      function log(msg) {
+        const ts = new Date().toLocaleTimeString('fr-FR');
+        const line = `[${ts}] ${msg}`;
+        if (consoleEl) {
+          consoleEl.textContent += `\n${line}`;
+          consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+        emit('log', line);
+      }
+
+      function setShaPill(repoShort, text) {
+        const pill = document.querySelector(`.mt-pill[data-repo="${repoShort}"]`);
+        if (pill) pill.textContent = `${repoShort}: ${text}`;
+      }
+
+      async function checkSha() {
+        for (const full of REPOS) {
+          const shortName = full.split('/')[1];
+          try {
+            const res = await fetch(`https://api.github.com/repos/${full}/branches/main`, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const sha = (data && data.commit && data.commit.sha) ? data.commit.sha.slice(0, 7) : 'inconnu';
+            setShaPill(shortName, sha);
+            log(`SHA ${shortName}@main = ${sha}`);
+          } catch (err) {
+            setShaPill(shortName, 'indispo');
+            log(`SHA ${shortName} indisponible : ${err && err.message ? err.message : err}`);
+          }
+        }
+        emit('sha', { checkedAt: Date.now() });
+      }
+
+      function runCode(code) {
+        const src = String(code || '').trim();
+        if (!src) {
+          log('Zone vide.');
+          return;
+        }
+        try {
+          const fn = new Function('api', src);
+          const result = fn({
+            log,
+            emit,
+            saveState(key, val) {
+              localStorage.setItem(`${STORAGE_STATE}:${key}`, JSON.stringify(val));
+            },
+            loadState(key) {
+              const raw = localStorage.getItem(`${STORAGE_STATE}:${key}`);
+              return raw ? JSON.parse(raw) : null;
+            }
+          });
+          log(`Exécution OK${result !== undefined ? ' -> ' + String(result) : ''}`);
+          emit('exec:ok', { result: result ?? null });
+        } catch (err) {
+          const msg = err && err.message ? err.message : String(err);
+          log(`Erreur exécution : ${msg}`);
+          emit('exec:err', { error: msg });
+        }
+      }
+
+      function saveLocal() {
+        localStorage.setItem(STORAGE_SCRIPT, areaEl.value);
+        log('Sauvegarde locale effectuée.');
+        emit('saved', { bytes: areaEl.value.length });
+      }
+
+      function exportJson() {
+        const payload = {
+          exported_at: new Date().toISOString(),
+          origin: location.origin || 'file://',
+          script: areaEl.value,
+          state_keys: Object.keys(localStorage).filter((k) => k.startsWith(STORAGE_STATE))
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'multitool-export.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        log('Export JSON généré.');
+      }
+
+      async function purgeCaches() {
+        let count = 0;
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          for (const k of keys) {
+            if (await caches.delete(k)) count++;
+          }
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) await r.unregister();
+        }
+        log(`Purge effectuée : ${count} cache(s) supprimé(s), SW désenregistrés.`);
+        emit('purged', { cachesDeleted: count });
+      }
+
+      // Restauration locale
+      const saved = localStorage.getItem(STORAGE_SCRIPT);
+      if (saved) areaEl.value = saved;
+
+      // Événements UI
+      document.getElementById('mt-paste-run').addEventListener('click', async () => {
+        try {
+          const txt = await navigator.clipboard.readText();
+          areaEl.value = txt;
+          runCode(txt);
+        } catch (err) {
+          log(`Presse-papiers refusé : ${err && err.message ? err.message : err}`);
+        }
+      });
+      document.getElementById('mt-exec').addEventListener('click', () => runCode(areaEl.value));
+      document.getElementById('mt-save').addEventListener('click', saveLocal);
+      document.getElementById('mt-export').addEventListener('click', exportJson);
+      document.getElementById('mt-check-sha').addEventListener('click', checkSha);
+      document.getElementById('mt-purge').addEventListener('click', purgeCaches);
+      document.getElementById('mt-clear').addEventListener('click', () => {
+        if (consoleEl) consoleEl.textContent = '';
+      });
+
+      // PWA install prompt optionnel (sans auto-enregistrement SW imposé)
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.hidden = false;
+      });
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          const choice = await deferredPrompt.userChoice;
+          log(`Installation PWA : ${choice.outcome}`);
+          deferredPrompt = null;
+          installBtn.hidden = true;
+        });
+      }
+
+      // Protocole postMessage pour intégration invisible
+      window.addEventListener('message', (ev) => {
+        const d = ev && ev.data;
+        if (!d || typeof d !== 'object' || d.source === 'multitool-core') return;
+        if (d.type === 'mt:exec') runCode(d.code);
+        else if (d.type === 'mt:sha') checkSha();
+        else if (d.type === 'mt:purge') purgeCaches();
+        else if (d.type === 'mt:save') {
+          if (typeof d.code === 'string') areaEl.value = d.code;
+          saveLocal();
+        }
+      });
+
+      // API globale minimale pour hôte same-origin
+      window.MultitoolCore = { runCode, checkSha, purgeCaches, saveLocal, exportJson, log };
+
+      if (isEmbed) {
+        emit('ready', { headless: isHeadless });
+      }
+    })();
+  </script>
+</body>
+</html>
