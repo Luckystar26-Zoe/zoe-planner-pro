@@ -37,6 +37,32 @@
       background: transparent;
     }
   </style>
+
+<style id="zoe-host-calibration">
+  html[data-theme="light"] .zoe-host-shell,
+  html[data-theme="light"] main {
+    max-width: 1220px !important;
+    width: 100% !important;
+    margin: 18px auto !important;
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)) !important;
+    box-sizing: border-box !important;
+  }
+  #zoeMultitoolFrame,
+  iframe.zoe-host-frame {
+    display: block !important;
+    width: 100% !important;
+    max-width: 1220px !important;
+    margin-inline: auto !important;
+    border: 0 !important;
+  }
+  @media (max-width: 460px) {
+    .zoe-host-shell, main {
+      margin: 10px auto !important;
+      padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)) !important;
+    }
+  }
+</style>
+
 </head>
 <body>
   <div id="zoe-topbar-slot"></div>
@@ -116,7 +142,16 @@
             border: 1px solid ${c.border} !important;
             border-radius: 8px !important;
           }
-          .mt-core button:first-of-type {
+          .mt-core 
+          .mt-core, .mt-core * {
+            color: ${c.light ? "#0f172a" : "#e2e8f0"} !important;
+          }
+          [class*="status"], [class*="badge"], [class*="pill"], pre, code {
+            background: ${c.light ? "#e2e8f0" : "#0f172a"} !important;
+            color: ${c.light ? "#0f172a" : "#e2e8f0"} !important;
+            border-color: ${c.light ? "#cbd5e1" : "#243247"} !important;
+          }
+          button:first-of-type {
             background: ${c.accent} !important;
             border-color: ${c.accent} !important;
             color: #ffffff !important;
