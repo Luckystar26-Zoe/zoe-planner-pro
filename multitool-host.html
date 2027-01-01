@@ -13,10 +13,25 @@
       padding: 0;
       height: 100%;
       overflow: hidden;
+      background: var(--bg, #0b1220);
+      color: var(--text, #e2e8f0);
     }
-    .zoe-host-wrap {
-      height: calc(100vh - 56px);
+    .zoe-host-shell {
+      height: calc(100vh - 58px);
       width: 100%;
+      padding: 0 16px 16px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+    .zoe-host-card {
+      flex: 1;
+      min-height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border, #243247);
+      background: var(--card, #111a2b);
+      box-shadow: none;
     }
     .zoe-host-frame {
       width: 100%;
@@ -29,24 +44,140 @@
 </head>
 <body>
   <div id="zoe-topbar-slot"></div>
-  <main class="zoe-host-wrap">
-    <iframe
-      id="zoeMultitoolFrame"
-      class="zoe-host-frame"
-      src="./multitool.html?embed=1"
-      title="Multitool Core"
-      loading="eager"
-    ></iframe>
+  <main class="zoe-host-shell">
+    <section class="zoe-host-card">
+      <iframe
+        id="zoeMultitoolFrame"
+        class="zoe-host-frame"
+        src="./multitool.html?embed=1"
+        title="Multitool Core"
+        loading="eager"
+      ></iframe>
+    </section>
   </main>
+
   <script src="zoe_topbar_clean.js"></script>
   <script>
-    window.addEventListener("message", (ev) => {
-      const data = ev && ev.data;
-      if (!data || data.source !== "multitool-core") return;
-      if (data.type === "ready") {
-        document.getElementById("zoeMultitoolFrame")?.dataset.ready = "1";
+    (() => {
+      const frame = document.getElementById("zoeMultitoolFrame");
+
+      function getPalette() {
+        const light = document.documentElement.dataset.theme === "light";
+        if (light) {
+          return {
+            bg: "#f8fafc",
+            surface: "#ffffff",
+            surfaceAlt: "#f1f5f9",
+            border: "#cbd5e1",
+            text: "#0f172a",
+            muted: "#475569",
+            accent: "#2563eb",
+            accentText: "#ffffff"
+          };
+        }
+        return {
+          bg: "#0b1220",
+          surface: "#111a2b",
+          surfaceAlt: "#0f172a",
+          border: "#243247",
+          text: "#e2e8f0",
+          muted: "#94a3b8",
+          accent: "#2563eb",
+          accentText: "#ffffff"
+        };
       }
-    });
+
+      function buildInjectedCss() {
+        const p = getPalette();
+        return `
+          html, body {
+            background: ${p.surface} !important;
+            color: ${p.text} !important;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+            margin: 0 !important;
+            padding: 14px 16px !important;
+            box-sizing: border-box !important;
+          }
+          .mt-core {
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            max-width: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            color: ${p.text} !important;
+          }
+          button, .btn, [role="button"] {
+            background: ${p.surfaceAlt} !important;
+            color: ${p.text} !important;
+            border: 1px solid ${p.border} !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
+            padding: 7px 12px !important;
+            cursor: pointer !important;
+            transition: background 0.15s ease, border-color 0.15s ease !important;
+          }
+          button:hover, .btn:hover {
+            border-color: ${p.accent} !important;
+          }
+          button:first-of-type {
+            background: ${p.accent} !important;
+            border-color: ${p.accent} !important;
+            color: ${p.accentText} !important;
+          }
+          textarea, input, select, pre, code {
+            background: ${p.bg} !important;
+            color: ${p.text} !important;
+            border: 1px solid ${p.border} !important;
+            border-radius: 10px !important;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+          }
+          .badge, .pill, [class*="status"], [class*="badge"] {
+            background: ${p.surfaceAlt} !important;
+            color: ${p.muted} !important;
+            border: 1px solid ${p.border} !important;
+            border-radius: 999px !important;
+          }
+        `;
+      }
+
+      function syncFrameTheme() {
+        if (!frame) return;
+        let doc;
+        try {
+          doc = frame.contentDocument || frame.contentWindow?.document;
+        } catch (_) {
+          return;
+        }
+        if (!doc || !doc.head) return;
+
+        let styleEl = doc.getElementById("zoe-host-skin");
+        if (!styleEl) {
+          styleEl = doc.createElement("style");
+          styleEl.id = "zoe-host-skin";
+          doc.head.appendChild(styleEl);
+        }
+        styleEl.textContent = buildInjectedCss();
+      }
+
+      frame?.addEventListener("load", syncFrameTheme);
+
+      window.addEventListener("message", (ev) => {
+        const data = ev && ev.data;
+        if (!data || data.source !== "multitool-core") return;
+        if (data.type === "ready") {
+          frame.dataset.ready = "1";
+          syncFrameTheme();
+        }
+      });
+
+      const obs = new MutationObserver(syncFrameTheme);
+      obs.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme", "data-zoe-theme-mode"]
+      });
+    })();
   </script>
 </body>
 </html>
