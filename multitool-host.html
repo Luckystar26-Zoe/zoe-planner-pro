@@ -237,6 +237,9 @@ try {
   return { ok: false, error: String(err && err.message ? err.message : err), tlm };
 }
 };
+const readAbrpApiKey = () =>
+  (localStorage.getItem("zoe_abrp_api_key") || localStorage.getItem("abrp_api_key") || "").trim();
+window.zoeAbrpApiKey = readAbrpApiKey;
 const FALLBACK_31DEC = {
   utc: 1767225540,
   soc: 100,
