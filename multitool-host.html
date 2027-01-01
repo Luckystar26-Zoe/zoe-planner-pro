@@ -189,73 +189,73 @@
 <style id="zoe-mobile-dark-outer">/* zoe-mobile-dark-outer */@media (max-width: 600px) {  html[data-theme="dark"], html[data-theme="dark"] body,  html[data-theme="dark"] .zoe-host-shell, html[data-theme="dark"] main {    background: #0b1017 !important;  }}</style>
 <script id="zoe-abrp-telemetry">
 (() => {
-const TLM_URL = "https://api.iternio.com/1/tlm/send";
-const getToken = () =>
-(localStorage.getItem("zoe_abrp_token") || localStorage.getItem("abrp_token") || "").trim();
+  const TLM_URL = "https://api.iternio.com/1/tlm/send";
+  const FALLBACK_31DEC = {
+    utc: 1767225540,
+    soc: 100,
+    soh: 81,
+    odometer: 162259,
+    is_charging: 0,
+    source: "fallback_12v_31dec_night"
+  };
 
-const readBadgeTelemetry = () => {
-const badge = [...document.querySelectorAll("button, span, div, a")].find(
-  el => /SOH\s*\d+%.*\d+\s*km/i.test((el.textContent || "").trim()) && el.children.length === 0
-);
-const txt = badge ? badge.textContent.trim() : "";
-const soc = Number((txt.match(/(\d+)\s*%/) || [])[1] || 100);
-const soh = Number((txt.match(/SOH\s*(\d+)\s*%/i) || [])[1] || 81);
-const odo = Number(((txt.match(/([\d\s]+)\s*km/i) || [])[1] || "162259").replace(/\s+/g, ""));
-return { soc, soh, odo, raw: txt };
-};
+  const getToken = () =>
+    (localStorage.getItem("zoe_abrp_token") || localStorage.getItem("abrp_token") || "").trim();
 
-window.zoeAbrpStatus = () => {
-const tok = getToken();
-return {
-  hasToken: Boolean(tok),
-  tokenPreview: tok ? tok.slice(0, 8) + "..." + tok.slice(-4) : null,
-  hasApiKey: Boolean(((typeof (window.zoeAbrpApiKey || (() => (localStorage.getItem("zoe_abrp_api_key") || localStorage.getItem("abrp_api_key") || "").trim())) === "function" ? (window.zoeAbrpApiKey || (() => (localStorage.getItem("zoe_abrp_api_key") || localStorage.getItem("abrp_api_key") || "").trim())) : (window.zoeAbrpApiKey || (() => "")))()),
-  telemetry: readBadgeTelemetry()
-};
-};
+  const getApiKey = () =>
+    (localStorage.getItem("zoe_abrp_api_key") || localStorage.getItem("abrp_api_key") || "").trim();
 
-window.zoeAbrpPush = async (override = {}) => {
-const token = getToken();
-if (!token) return { ok: false, error: "Token ABRP absent dans localStorage" };
-const base = readBadgeTelemetry();
-const tlm = {
-  utc: Math.floor(Date.now() / 1000),
-  soc: override.soc ?? base.soc,
-  soh: override.soh ?? base.soh,
-  odometer: override.odometer ?? base.odo,
-  is_charging: override.is_charging ?? 0
-};
-const apiKey = (override.api_key ?? ((typeof (window.zoeAbrpApiKey || (() => (localStorage.getItem("zoe_abrp_api_key") || localStorage.getItem("abrp_api_key") || "").trim())) === "function" ? (window.zoeAbrpApiKey || (() => (localStorage.getItem("zoe_abrp_api_key") || localStorage.getItem("abrp_api_key") || "").trim())) : (window.zoeAbrpApiKey || (() => "")))()).trim();
-const params = { token, tlm: JSON.stringify(tlm) };
-if (apiKey) params.api_key = apiKey;
-const body = new URLSearchParams(params);
-try {
-  const res = await fetch(TLM_URL, { method: "POST", body });
-  const data = await res.text();
-  return { ok: res.ok, status: res.status, tlm, response: data.slice(0, 300) };
-} catch (err) {
-  return { ok: false, error: String(err && err.message ? err.message : err), tlm };
-}
-};
-const getApiKey = (typeof (window.zoeAbrpApiKey || (() => (localStorage.getItem("zoe_abrp_api_key") || localStorage.getItem("abrp_api_key") || "").trim())) === "function") ? (window.zoeAbrpApiKey || (() => (localStorage.getItem("zoe_abrp_api_key") || localStorage.getItem("abrp_api_key") || "").trim())) : () => (localStorage.getItem("zoe_abrp_api_key") || localStorage.getItem("abrp_api_key") || "").trim();
-const readAbrpApiKey = () =>
-  (localStorage.getItem("zoe_abrp_api_key") || localStorage.getItem("abrp_api_key") || "").trim();
-window.zoeAbrpApiKey = readAbrpApiKey;
-const FALLBACK_31DEC = {
-  utc: 1767225540,
-  soc: 100,
-  soh: 81,
-  odometer: 162259,
-  is_charging: 0,
-  source: "fallback_12v_31dec_night"
-};
-window.zoeAbrpFallback31Dec = () => ({ ...FALLBACK_31DEC });
-window.zoeAbrpPushFallback = async () => {
-  if (typeof window.zoeAbrpPush !== "function") {
-    return { ok: false, error: "zoeAbrpPush absent" };
-  }
-  return window.zoeAbrpPush(FALLBACK_31DEC);
-};
+  const readBadgeTelemetry = () => {
+    const badge = [...document.querySelectorAll("button, span, div, a")].find(
+      el => /SOH\s*\d+%.*\d+\s*km/i.test((el.textContent || "").trim()) && el.children.length === 0
+    );
+    const txt = badge ? badge.textContent.trim() : "";
+    const soc = Number((txt.match(/(\d+)\s*%/) || [])[1] || FALLBACK_31DEC.soc);
+    const soh = Number((txt.match(/SOH\s*(\d+)\s*%/i) || [])[1] || FALLBACK_31DEC.soh);
+    const odo = Number(((txt.match(/([\d\s]+)\s*km/i) || [])[1] || String(FALLBACK_31DEC.odometer)).replace(/\s+/g, ""));
+    return { soc, soh, odo, raw: txt };
+  };
+
+  window.zoeAbrpApiKey = getApiKey;
+  window.zoeAbrpFallback31Dec = () => ({ ...FALLBACK_31DEC });
+
+  window.zoeAbrpStatus = () => {
+    const tok = getToken();
+    const api = getApiKey();
+    return {
+      hasToken: Boolean(tok),
+      tokenPreview: tok ? tok.slice(0, 8) + "..." + tok.slice(-4) : null,
+      hasApiKey: Boolean(api),
+      telemetry: readBadgeTelemetry(),
+      fallback: { ...FALLBACK_31DEC }
+    };
+  };
+
+  window.zoeAbrpPush = async (override = {}) => {
+    const token = getToken();
+    if (!token) return { ok: false, error: "Token ABRP absent dans localStorage" };
+    const apiKey = String(override.api_key ?? getApiKey()).trim();
+    const base = readBadgeTelemetry();
+    const tlm = {
+      utc: override.utc ?? Math.floor(Date.now() / 1000),
+      soc: override.soc ?? base.soc,
+      soh: override.soh ?? base.soh,
+      odometer: override.odometer ?? base.odo,
+      is_charging: override.is_charging ?? 0
+    };
+    const params = { token, tlm: JSON.stringify(tlm) };
+    if (apiKey) params.api_key = apiKey;
+    const body = new URLSearchParams(params);
+    try {
+      const res = await fetch(TLM_URL, { method: "POST", body });
+      const data = await res.text();
+      return { ok: res.ok, status: res.status, hasApiKey: Boolean(apiKey), tlm, response: data.slice(0, 300) };
+    } catch (err) {
+      return { ok: false, error: String(err && err.message ? err.message : err), hasApiKey: Boolean(apiKey), tlm };
+    }
+  };
+
+  window.zoeAbrpPushFallback = () => window.zoeAbrpPush(FALLBACK_31DEC);
 })();
 </script>
 </body>
