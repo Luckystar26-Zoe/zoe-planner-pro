@@ -339,6 +339,71 @@
   }
   return String(val);
 }
+async function zoePasteAndRun(textarea, runFn, logFn) {
+  const safeLog = (msg) => {
+    try { if (typeof logFn === "function") logFn(msg); } catch (_) {}
+  };
+  let text = "";
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+      text = await navigator.clipboard.readText();
+    }
+  } catch (err) {
+    safeLog("Presse-papiers refusé ou indisponible : " + (err && err.message ? err.message : err) + " -> exécution de la zone actuelle.");
+  }
+  if (textarea && typeof text === "string" && text.trim().length > 0) {
+    textarea.value = text;
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    safeLog("Collé (" + text.length + " car.).");
+  }
+  if (typeof runFn !== "function") {
+    safeLog("Erreur : fonction d'exécution introuvable.");
+    return;
+  }
+  try {
+    const res = await runFn(textarea ? textarea.value : "");
+    const formatted = (typeof zoeFormatLogVal === "function")
+      ? zoeFormatLogVal(res)
+      : (typeof res === "object" ? JSON.stringify(res, null, 2) : String(res));
+    safeLog("Résultat : " + formatted);
+  } catch (err) {
+    const detail = (typeof zoeFormatLogVal === "function")
+      ? zoeFormatLogVal(err)
+      : ((err && err.stack) ? err.stack : String(err));
+    safeLog("Erreur exécution : " + detail);
+  }
+}
 </script>
+
+<script id="zoe-paste-run-hook">
+(() => {
+  const bind = () => {
+    const btns = [...document.querySelectorAll("button")];
+    const btn = btns.find(b => /coller.*ex/i.test((b.textContent || "").trim()));
+    const ta = document.querySelector("textarea");
+    const runBtn = btns.find(b => /ex[ée]cuter\s*zone/i.test((b.textContent || "").trim()));
+    if (!btn || btn.dataset.zoeWired) return;
+    btn.dataset.zoeWired = "1";
+    btn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const logEl = [...document.querySelectorAll("pre, div, section")].find(el => /prêt\.|exécution/i.test((el.textContent || "").slice(0, 120)) && el.children.length === 0);
+      const logFn = (m) => {
+        const stamp = new Date().toTimeString().slice(0, 8);
+        if (logEl) logEl.textContent = (logEl.textContent ? logEl.textContent + "\n" : "") + "[" + stamp + "] " + m;
+      };
+      const runFn = () => {
+        if (typeof window.runZone === "function") return window.runZone();
+        if (runBtn) { runBtn.click(); return "(délégué à Exécuter zone)"; }
+        return (0, eval)(ta ? ta.value : "");
+      };
+      zoePasteAndRun(ta, runFn, logFn);
+    }, true);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();
+</script>
+
 </body>
 </html>
