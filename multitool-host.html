@@ -12,36 +12,24 @@
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg, #0b1220);
-      color: var(--text, #e2e8f0);
     }
     #zoe-topbar-slot {
       position: relative;
       z-index: 20;
-      background: var(--bg, #0b1220);
     }
     .zoe-host-shell {
       height: calc(100% - var(--zoe-topbar-h));
       width: 100%;
-      padding: 0 16px 16px;
+      padding: 0;
+      margin: 0;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
-      background: var(--bg, #0b1220);
-    }
-    .zoe-host-card {
-      flex: 1;
-      min-height: 0;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border, #243247);
-      background: var(--card, #111a2b);
-      box-shadow: none;
     }
     .zoe-host-frame {
+      flex: 1;
       width: 100%;
       height: 100%;
       border: 0;
@@ -53,15 +41,13 @@
 <body>
   <div id="zoe-topbar-slot"></div>
   <main class="zoe-host-shell">
-    <section class="zoe-host-card">
-      <iframe
-        id="zoeMultitoolFrame"
-        class="zoe-host-frame"
-        src="./multitool.html?embed=1"
-        title="Multitool Core"
-        loading="eager"
-      ></iframe>
-    </section>
+    <iframe
+      id="zoeMultitoolFrame"
+      class="zoe-host-frame"
+      src="./multitool.html?embed=1"
+      title="Multitool Core"
+      loading="eager"
+    ></iframe>
   </main>
 
   <script src="zoe_topbar_clean.js"></script>
@@ -72,77 +58,20 @@
 
       function syncTopbarHeight() {
         const header = slot?.querySelector("header, .zoe-topbar, nav");
-        const h = Math.ceil((header?.getBoundingClientRect().height || slot?.getBoundingClientRect().height || 56));
+        const h = Math.ceil(header?.getBoundingClientRect().height || slot?.getBoundingClientRect().height || 56);
         document.documentElement.style.setProperty("--zoe-topbar-h", `${h}px`);
       }
 
-      function getPalette() {
-        const cs = getComputedStyle(document.documentElement);
+      function readHostColors() {
+        const bodyStyle = getComputedStyle(document.body);
+        const rootStyle = getComputedStyle(document.documentElement);
         const light = document.documentElement.dataset.theme === "light";
-        const pick = (name, fallback) => (cs.getPropertyValue(name).trim() || fallback);
-        return light ? {
-          bg: pick("--bg", "#f8fafc"),
-          surface: pick("--card", "#ffffff"),
-          surfaceAlt: pick("--surface-alt", "#f1f5f9"),
-          border: pick("--border", "#cbd5e1"),
-          text: pick("--text", "#0f172a"),
-          muted: pick("--muted", "#475569"),
-          accent: pick("--accent", "#2563eb"),
-          accentText: "#ffffff"
-        } : {
-          bg: pick("--bg", "#0b1220"),
-          surface: pick("--card", "#111a2b"),
-          surfaceAlt: pick("--surface-alt", "#0f172a"),
-          border: pick("--border", "#243247"),
-          text: pick("--text", "#e2e8f0"),
-          muted: pick("--muted", "#94a3b8"),
-          accent: pick("--accent", "#2563eb"),
-          accentText: "#ffffff"
-        };
-      }
-
-      function buildInjectedCss() {
-        const p = getPalette();
-        return `
-          html, body {
-            background: ${p.surface} !important;
-            color: ${p.text} !important;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-            margin: 0 !important;
-            padding: 14px 16px !important;
-            box-sizing: border-box !important;
-          }
-          .mt-core {
-            background: transparent !important;
-            border: 0 !important;
-            box-shadow: none !important;
-            max-width: none !important;
-            padding: 0 !important;
-            margin: 0 !important;
-            color: ${p.text} !important;
-          }
-          button, .btn, [role="button"] {
-            background: ${p.surfaceAlt} !important;
-            color: ${p.text} !important;
-            border: 1px solid ${p.border} !important;
-            border-radius: 8px !important;
-            font-weight: 600 !important;
-            font-size: 13px !important;
-            padding: 7px 12px !important;
-            cursor: pointer !important;
-          }
-          button:first-of-type {
-            background: ${p.accent} !important;
-            border-color: ${p.accent} !important;
-            color: ${p.accentText} !important;
-          }
-          textarea, input, select, pre, code {
-            background: ${p.bg} !important;
-            color: ${p.text} !important;
-            border: 1px solid ${p.border} !important;
-            border-radius: 10px !important;
-          }
-        `;
+        const bg = bodyStyle.backgroundColor || rootStyle.getPropertyValue("--bg").trim() || (light ? "#f8fafc" : "#0b1220");
+        const fg = bodyStyle.color || rootStyle.getPropertyValue("--text").trim() || (light ? "#0f172a" : "#e2e8f0");
+        const card = rootStyle.getPropertyValue("--card").trim() || bg;
+        const border = rootStyle.getPropertyValue("--border").trim() || (light ? "#cbd5e1" : "#243247");
+        const accent = rootStyle.getPropertyValue("--accent").trim() || "#2563eb";
+        return { light, bg, fg, card, border, accent };
       }
 
       function syncFrameTheme() {
@@ -151,13 +80,38 @@
         let doc;
         try { doc = frame.contentDocument || frame.contentWindow?.document; } catch (_) { return; }
         if (!doc || !doc.head) return;
+
+        const c = readHostColors();
+        document.documentElement.style.backgroundColor = c.bg;
+        document.body.style.backgroundColor = c.bg;
+
         let styleEl = doc.getElementById("zoe-host-skin");
         if (!styleEl) {
           styleEl = doc.createElement("style");
           styleEl.id = "zoe-host-skin";
           doc.head.appendChild(styleEl);
         }
-        styleEl.textContent = buildInjectedCss();
+        styleEl.textContent = `
+          html, body {
+            background: transparent !important;
+            color: ${c.fg} !important;
+            margin: 0 !important;
+            padding: 12px 16px 16px !important;
+            box-sizing: border-box !important;
+          }
+          .mt-core {
+            background: ${c.card} !important;
+            border: 1px solid ${c.border} !important;
+            border-radius: 12px !important;
+            box-shadow: none !important;
+            max-width: none !important;
+          }
+          button:first-of-type {
+            background: ${c.accent} !important;
+            border-color: ${c.accent} !important;
+            color: #ffffff !important;
+          }
+        `;
       }
 
       window.addEventListener("resize", syncTopbarHeight);
