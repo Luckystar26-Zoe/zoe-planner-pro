@@ -187,5 +187,53 @@
   </script>
 
 <style id="zoe-mobile-dark-outer">/* zoe-mobile-dark-outer */@media (max-width: 600px) {  html[data-theme="dark"], html[data-theme="dark"] body,  html[data-theme="dark"] .zoe-host-shell, html[data-theme="dark"] main {    background: #0b1017 !important;  }}</style>
+<script id="zoe-abrp-telemetry">
+(() => {
+const TLM_URL = "https://api.iternio.com/1/tlm/send";
+const getToken = () =>
+(localStorage.getItem("zoe_abrp_token") || localStorage.getItem("abrp_token") || "").trim();
+
+const readBadgeTelemetry = () => {
+const badge = [...document.querySelectorAll("button, span, div, a")].find(
+  el => /SOH\s*\d+%.*\d+\s*km/i.test((el.textContent || "").trim()) && el.children.length === 0
+);
+const txt = badge ? badge.textContent.trim() : "";
+const soc = Number((txt.match(/(\d+)\s*%/) || [])[1] || 100);
+const soh = Number((txt.match(/SOH\s*(\d+)\s*%/i) || [])[1] || 81);
+const odo = Number(((txt.match(/([\d\s]+)\s*km/i) || [])[1] || "162259").replace(/\s+/g, ""));
+return { soc, soh, odo, raw: txt };
+};
+
+window.zoeAbrpStatus = () => {
+const tok = getToken();
+return {
+  hasToken: Boolean(tok),
+  tokenPreview: tok ? tok.slice(0, 8) + "..." + tok.slice(-4) : null,
+  telemetry: readBadgeTelemetry()
+};
+};
+
+window.zoeAbrpPush = async (override = {}) => {
+const token = getToken();
+if (!token) return { ok: false, error: "Token ABRP absent dans localStorage" };
+const base = readBadgeTelemetry();
+const tlm = {
+  utc: Math.floor(Date.now() / 1000),
+  soc: override.soc ?? base.soc,
+  soh: override.soh ?? base.soh,
+  odometer: override.odometer ?? base.odo,
+  is_charging: override.is_charging ?? 0
+};
+const body = new URLSearchParams({ token, tlm: JSON.stringify(tlm) });
+try {
+  const res = await fetch(TLM_URL, { method: "POST", body });
+  const data = await res.text();
+  return { ok: res.ok, status: res.status, tlm, response: data.slice(0, 300) };
+} catch (err) {
+  return { ok: false, error: String(err && err.message ? err.message : err), tlm };
+}
+};
+})();
+</script>
 </body>
 </html>
