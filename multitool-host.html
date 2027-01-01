@@ -39,25 +39,19 @@
   </style>
 
 <style id="zoe-host-calibration">
-  html[data-theme="light"] .zoe-host-shell,
-  html[data-theme="light"] main {
-    max-width: 1220px !important;
-    width: 100% !important;
-    margin: 18px auto !important;
-    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)) !important;
-    box-sizing: border-box !important;
-  }
-  #zoeMultitoolFrame,
-  iframe.zoe-host-frame {
-    display: block !important;
+  .zoe-host-shell, main, #zoeMultitoolFrame, iframe.zoe-host-frame {
     width: 100% !important;
     max-width: 1220px !important;
     margin-inline: auto !important;
-    border: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .zoe-host-shell, main {
+    margin-block: 18px !important;
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)) !important;
   }
   @media (max-width: 460px) {
     .zoe-host-shell, main {
-      margin: 10px auto !important;
+      margin-block: 10px !important;
       padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)) !important;
     }
   }
@@ -108,9 +102,6 @@
         if (!doc || !doc.head) return;
 
         const c = readHostColors();
-        document.documentElement.style.backgroundColor = c.bg;
-        document.body.style.backgroundColor = c.bg;
-
         let styleEl = doc.getElementById("zoe-host-skin");
         if (!styleEl) {
           styleEl = doc.createElement("style");
