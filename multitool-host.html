@@ -209,6 +209,7 @@ const tok = getToken();
 return {
   hasToken: Boolean(tok),
   tokenPreview: tok ? tok.slice(0, 8) + "..." + tok.slice(-4) : null,
+  hasApiKey: Boolean(getApiKey()),
   telemetry: readBadgeTelemetry()
 };
 };
@@ -224,7 +225,10 @@ const tlm = {
   odometer: override.odometer ?? base.odo,
   is_charging: override.is_charging ?? 0
 };
-const body = new URLSearchParams({ token, tlm: JSON.stringify(tlm) });
+const apiKey = (override.api_key ?? getApiKey()).trim();
+const params = { token, tlm: JSON.stringify(tlm) };
+if (apiKey) params.api_key = apiKey;
+const body = new URLSearchParams(params);
 try {
   const res = await fetch(TLM_URL, { method: "POST", body });
   const data = await res.text();
