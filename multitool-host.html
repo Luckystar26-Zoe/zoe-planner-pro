@@ -105,11 +105,31 @@
             border-radius: 12px !important;
             box-shadow: none !important;
             max-width: none !important;
+            color: ${c.fg} !important;
           }
-          button:first-of-type {
+          .mt-core, .mt-core * {
+            color: ${c.fg} !important;
+          }
+          .mt-core button, .mt-core .btn, .mt-core [role="button"] {
+            background: ${c.light ? "#e2e8f0" : "#0f172a"} !important;
+            color: ${c.fg} !important;
+            border: 1px solid ${c.border} !important;
+            border-radius: 8px !important;
+          }
+          .mt-core button:first-of-type {
             background: ${c.accent} !important;
             border-color: ${c.accent} !important;
             color: #ffffff !important;
+          }
+          .mt-core textarea, .mt-core input, .mt-core select {
+            background: ${c.light ? "#ffffff" : "#0b1220"} !important;
+            color: ${c.fg} !important;
+            border: 1px solid ${c.border} !important;
+          }
+          .mt-core .badge, .mt-core .pill, .mt-core [class*="badge"], .mt-core [class*="status"] {
+            background: ${c.light ? "#f1f5f9" : "#0f172a"} !important;
+            color: ${c.fg} !important;
+            border: 1px solid ${c.border} !important;
           }
         `;
       }
