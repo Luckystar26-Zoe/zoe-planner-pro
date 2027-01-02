@@ -57,6 +57,7 @@
   }
 </style>
 
+<style id="zoe-clean-shell">:root{color-scheme:dark;--zoe-topbar-h:52px}html,body{margin:0;padding:0;background:#0b1220;color:#e5e7eb}body{padding-top:var(--zoe-topbar-h)}#zoe-topbar-slot{min-height:var(--zoe-topbar-h)}nav.zoe-integ-bar,.zoe-integ-bar,iframe,.embed-frame,.host-frame{display:none!important}</style>
 </head>
 <body>
   <div id="zoe-topbar-slot"></div>
@@ -64,7 +65,9 @@
     
   </main>
 
-  <script src="zoe_topbar_clean.js">function zoeFormatLogVal(val) {
+  <script src="zoe_topbar_clean.js"></script>
+<script></script>
+<script>function zoeFormatLogVal(val) {
   if (val === undefined) return "undefined";
   if (val === null) return "null";
   if (val instanceof Error) return val.name + ": " + val.message + (val.stack ? "\n" + val.stack : "");
