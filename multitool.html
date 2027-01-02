@@ -3,180 +3,211 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Multitool Core</title>
+  <title>Multitool ZOE</title>
   <style>
-    /* Zéro règle globale sur html/body : tout est scopé sous .mt-core */
-    .mt-core,
-    .mt-core *,
-    .mt-core *::before,
-    .mt-core *::after {
-      box-sizing: border-box;
+    :root {
+      --bg: #0b1220;
+      --panel: #111b2e;
+      --panel-2: #17233b;
+      --fg: #e6edf7;
+      --muted: #9fb0c8;
+      --line: #293a59;
+      --accent: #3b82f6;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
-
-    .mt-core {
-      --mt-fg: var(--zoe-text, currentColor);
-      --mt-bg: var(--zoe-panel, transparent);
-      --mt-line: color-mix(in srgb, var(--mt-fg) 18%, transparent);
-      --mt-surface: color-mix(in srgb, var(--mt-fg) 5%, var(--mt-bg));
-      --mt-accent: var(--zoe-accent, currentColor);
-      --mt-radius: var(--zoe-radius, 8px);
-      --mt-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
-      color: var(--mt-fg);
-      background: var(--mt-bg);
-      font-family: var(--zoe-font, ui-sans-serif, system-ui, -apple-system, sans-serif);
+    body[data-theme="light"] {
+      --bg: #f3f6fb;
+      --panel: #ffffff;
+      --panel-2: #eef2f8;
+      --fg: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --accent: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
       font-size: 13px;
       line-height: 1.45;
-      padding: 12px;
     }
-
-    /* Mode 100% invisible / headless (aucun élément visuel) */
-    .mt-core[data-headless="1"] {
-      display: none !important;
+    .mt-shell {
+      width: min(94vw, 1380px);
+      margin: 14px auto 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-
-    .mt-bar {
+    @media (max-width: 760px) {
+      .mt-shell { width: calc(100vw - 20px); margin: 10px auto 20px; }
+    }
+    .mt-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .mt-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      padding: 8px;
-      border: 1px solid var(--mt-line);
-      border-radius: var(--mt-radius);
-      background: var(--mt-surface);
+      gap: 8px;
     }
-
+    .mt-title { font-weight: 700; font-size: 15px; }
+    .mt-sub { color: var(--muted); font-size: 12px; }
+    .mt-spacer { margin-left: auto; }
     .mt-btn {
       appearance: none;
-      border: 1px solid var(--mt-line);
-      border-radius: calc(var(--mt-radius) - 2px);
-      background: transparent;
-      color: inherit;
-      font: inherit;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--fg);
+      border-radius: 9px;
+      padding: 7px 11px;
       font-size: 12px;
-      padding: 5px 9px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .mt-btn:hover {
-      border-color: var(--mt-accent);
-    }
-    .mt-btn[hidden] {
-      display: none;
-    }
-
-    .mt-meta {
-      margin-left: auto;
-      font-family: var(--mt-mono);
-      font-size: 11px;
-      opacity: 0.78;
-    }
-
+    .mt-btn:hover { border-color: var(--accent); }
+    .mt-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .mt-btn.ok { background: var(--ok); border-color: var(--ok); color: #062218; }
+    .mt-btn.warn { background: transparent; border-color: var(--warn); color: var(--warn); }
+    .mt-tabs { display: flex; gap: 6px; }
+    .mt-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     .mt-area {
       width: 100%;
-      min-height: 140px;
-      margin-top: 8px;
-      padding: 8px 10px;
-      border: 1px solid var(--mt-line);
-      border-radius: var(--mt-radius);
-      background: var(--mt-surface);
-      color: inherit;
-      font-family: var(--mt-mono);
+      min-height: 190px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--mono);
       font-size: 12px;
+      padding: 10px 12px;
       resize: vertical;
     }
-
     .mt-console {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border: 1px solid var(--mt-line);
-      border-radius: var(--mt-radius);
-      background: var(--mt-surface);
-      font-family: var(--mt-mono);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--mono);
       font-size: 11.5px;
-      max-height: 220px;
+      min-height: 130px;
+      max-height: 300px;
       overflow: auto;
+      padding: 10px 12px;
       white-space: pre-wrap;
     }
-
-    .mt-sha-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-      font-family: var(--mt-mono);
-      font-size: 11px;
-    }
-
     .mt-pill {
-      padding: 3px 8px;
-      border: 1px solid var(--mt-line);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 9px;
       border-radius: 999px;
-      background: var(--mt-surface);
+      border: 1px solid var(--line);
+      background: var(--panel-2);
     }
+    .mt-srv { width: 220px; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font-family: var(--mono); font-size: 11.5px; }
   </style>
 </head>
-<body>
-  <div id="mtCore" class="mt-core" data-headless="0">
-    <div class="mt-bar">
-      <button type="button" class="mt-btn" id="mt-paste-run">Coller &amp; Exécuter</button>
-      <button type="button" class="mt-btn" id="mt-exec">Exécuter zone</button>
-      <button type="button" class="mt-btn" id="mt-save">Sauvegarder</button>
-      <button type="button" class="mt-btn" id="mt-export">Export JSON</button>
-      <button type="button" class="mt-btn" id="mt-check-sha">Vérifier SHA</button>
-      <button type="button" class="mt-btn" id="mt-purge">Purger caches</button>
-      <button type="button" class="mt-btn" id="mt-clear">Effacer</button>
-      <button type="button" class="mt-btn" id="mt-install-pwa" hidden>Installer</button>
-      <span class="mt-meta" id="mt-mode">standalone</span>
-    </div>
+<body data-theme="dark">
+  <div class="mt-shell">
+    <header class="mt-card mt-row">
+      <div>
+        <div class="mt-title">Multitool ZOE</div>
+        <div class="mt-sub">Exécution JS + pont zsh/bash local (127.0.0.1:8888) · Largeur Mac optimisée</div>
+      </div>
+      <div class="mt-spacer mt-row">
+        <input id="mt-srv" class="mt-srv" value="http://127.0.0.1:8888" title="URL serveur local" />
+        <button type="button" class="mt-btn" data-theme="dark">Sombre</button>
+        <button type="button" class="mt-btn" data-theme="light">Jour</button>
+        <span class="mt-pill" id="mt-mode">standalone</span>
+      </div>
+    </header>
 
-    <div class="mt-sha-row" id="mt-sha-bar">
-      <span class="mt-pill" data-repo="carnet-zoe">carnet-zoe: -</span>
-      <span class="mt-pill" data-repo="zoe-planner-pro">zoe-planner-pro: -</span>
-    </div>
+    <section class="mt-card">
+      <div class="mt-row" style="margin-bottom:10px;">
+        <div class="mt-tabs">
+          <button type="button" class="mt-btn mt-tab active" data-lang="js">JS</button>
+          <button type="button" class="mt-btn mt-tab" data-lang="zsh">zsh / bash</button>
+        </div>
+        <button type="button" class="mt-btn primary" id="mt-run">Exécuter</button>
+        <button type="button" class="mt-btn ok" id="mt-paste-run">Coller &amp; Exécuter</button>
+        <button type="button" class="mt-btn" id="mt-save">Sauvegarder</button>
+        <button type="button" class="mt-btn" id="mt-export">Export JSON</button>
+        <button type="button" class="mt-btn" id="mt-sha">Vérifier SHA</button>
+        <button type="button" class="mt-btn warn" id="mt-purge">Purger caches</button>
+        <button type="button" class="mt-btn" id="mt-clear">Effacer log</button>
+      </div>
+      <div class="mt-row" style="margin-bottom:10px;">
+        <span class="mt-pill" data-repo="carnet-zoe">carnet-zoe: -</span>
+        <span class="mt-pill" data-repo="zoe-planner-pro">zoe-planner-pro: -</span>
+        <span class="mt-pill" id="mt-srv-status">srv: non testé</span>
+      </div>
+      <textarea id="mt-script" class="mt-area" spellcheck="false" placeholder="Code JS ou commande zsh/bash..."></textarea>
+    </section>
 
-    <textarea id="mt-script" class="mt-area" spellcheck="false" placeholder="Script JS ou JSON d'état..."></textarea>
-    <div id="mt-console" class="mt-console">Prêt.</div>
+    <section class="mt-card">
+      <div class="mt-sub" style="margin-bottom:6px;">Console de sortie</div>
+      <div id="mt-console" class="mt-console">Prêt.</div>
+    </section>
   </div>
 
   <script>
-    (function () {
-      const STORAGE_SCRIPT = 'mt_core_script_v1';
-      const STORAGE_STATE = 'mt_core_state_v1';
-      const REPOS = ['Luckystar26-Zoe/carnet-zoe', 'Luckystar26-Zoe/zoe-planner-pro'];
+    (() => {
+      "use strict";
+      const STORAGE_SCRIPT = "mt_zoe_script_v2";
+      const STORAGE_LANG = "mt_zoe_lang_v2";
+      const STORAGE_THEME = "mt_zoe_theme_v2";
+      const STORAGE_STATE = "mt_zoe_state_v2";
+      const REPOS = ["Luckystar26-Zoe/carnet-zoe", "Luckystar26-Zoe/zoe-planner-pro"];
 
       const params = new URLSearchParams(location.search);
-      const isEmbed = window.parent !== window || params.get('embed') === '1';
-      const isHeadless = params.get('headless') === '1' || params.get('invisible') === '1';
+      const isEmbed = window.parent !== window || params.get("embed") === "1";
+      const isHeadless = params.get("headless") === "1" || params.get("invisible") === "1";
 
-      const coreEl = document.getElementById('mtCore');
-      const areaEl = document.getElementById('mt-script');
-      const consoleEl = document.getElementById('mt-console');
-      const modeEl = document.getElementById('mt-mode');
-      const installBtn = document.getElementById('mt-install-pwa');
+      const areaEl = document.getElementById("mt-script");
+      const consoleEl = document.getElementById("mt-console");
+      const modeEl = document.getElementById("mt-mode");
+      const srvEl = document.getElementById("mt-srv");
+      const srvStatusEl = document.getElementById("mt-srv-status");
 
-      let deferredPrompt = null;
+      let lang = localStorage.getItem(STORAGE_LANG) === "zsh" ? "zsh" : "js";
+      let theme = localStorage.getItem(STORAGE_THEME) === "light" ? "light" : "dark";
 
-      if (isHeadless) {
-        coreEl.dataset.headless = '1';
+      function applyTheme(t) {
+        theme = t === "light" ? "light" : "dark";
+        document.body.dataset.theme = theme;
+        localStorage.setItem(STORAGE_THEME, theme);
       }
-      if (modeEl) {
-        modeEl.textContent = isHeadless ? 'headless' : (isEmbed ? 'embed' : 'standalone');
+
+      function applyLang(l) {
+        lang = l === "zsh" ? "zsh" : "js";
+        localStorage.setItem(STORAGE_LANG, lang);
+        document.querySelectorAll(".mt-tab").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+        areaEl.placeholder = lang === "zsh"
+          ? "Commande zsh/bash (ex: ls -la ~/Desktop)..."
+          : "Script JS (ex: return 2 + 2) ou JSON...";
       }
 
       function emit(type, payload) {
         if (window.parent !== window) {
-          window.parent.postMessage({ source: 'multitool-core', type, payload }, '*');
+          window.parent.postMessage({ source: "multitool-zoe", type, payload }, "*");
         }
       }
 
       function log(msg) {
-        const ts = new Date().toLocaleTimeString('fr-FR');
+        const ts = new Date().toLocaleTimeString("fr-FR");
         const line = `[${ts}] ${msg}`;
-        if (consoleEl) {
-          consoleEl.textContent += `\n${line}`;
-          consoleEl.scrollTop = consoleEl.scrollHeight;
-        }
-        emit('log', line);
+        consoleEl.textContent += `
+${line}`;
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+        emit("log", line);
       }
 
       function setShaPill(repoShort, text) {
@@ -186,261 +217,245 @@
 
       async function checkSha() {
         for (const full of REPOS) {
-          const shortName = full.split('/')[1];
+          const shortName = full.split("/")[1];
           try {
-            const res = await fetch(`https://api.github.com/repos/${full}/branches/main`, { cache: 'no-store' });
+            const res = await fetch(`https://api.github.com/repos/${full}/branches/main`, { cache: "no-store" });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
-            const sha = (data && data.commit && data.commit.sha) ? data.commit.sha.slice(0, 7) : 'inconnu';
+            const sha = data?.commit?.sha?.slice(0, 7) || "inconnu";
             setShaPill(shortName, sha);
             log(`SHA ${shortName}@main = ${sha}`);
           } catch (err) {
-    const __detail = zoeFormatLogVal(err);
-            setShaPill(shortName, 'indispo');
-            log(`SHA ${shortName} indisponible : ${err && err.message ? err.message : err}`);
+            setShaPill(shortName, "indispo");
+            log(`SHA ${shortName} indisponible : ${err?.message || err}`);
           }
         }
-        emit('sha', { checkedAt: Date.now() });
       }
 
-      function runCode(code) {
-        const src = String(code || '').trim();
-        if (!src) {
-          log('Zone vide.');
+      async function runShell(cmd) {
+        const base = (srvEl.value || "http://127.0.0.1:8888").replace(/\/+$/, "");
+        const endpoints = ["/run", "/exec", "/api/exec"];
+        for (const ep of endpoints) {
+          try {
+            const res = await fetch(base + ep, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ cmd, shell: "zsh" })
+            });
+            if (res.ok) {
+              srvStatusEl.textContent = `srv: ok (${ep})`;
+              const txt = await res.text();
+              log(`zsh ${ep} ->
+${txt}`);
+              return;
+            }
+          } catch (_) {}
+        }
+        srvStatusEl.textContent = "srv: hors ligne";
+        log("Pont zsh/bash indisponible sur 127.0.0.1:8888. Copie la commande dans Terminal Mac.");
+      }
+
+      function runJs(code) {
+        const fn = new Function("api", code);
+        const out = fn({
+          log,
+          emit,
+          saveState(k, v) { localStorage.setItem(`${STORAGE_STATE}:${k}`, JSON.stringify(v)); },
+          loadState(k) { const r = localStorage.getItem(`${STORAGE_STATE}:${k}`); return r ? JSON.parse(r) : null; }
+        });
+        log(`JS OK${out !== undefined ? " -> " + String(out) : ""}`);
+      }
+
+      async function runCode(raw) {
+        const code = String(raw ?? areaEl.value ?? "").trim();
+        if (!code) { log("Zone vide."); return; }
+        if (lang === "zsh" || /^#!\/bin\/(zsh|bash)/.test(code)) {
+          await runShell(code);
+        } else {
+          try { runJs(code); } catch (err) { log(`Erreur JS : ${err?.message || err}`); }
+        }
+      }
+
+            async function pasteAndRun() {
+        const payload = areaEl.value;
+        if (!payload || !payload.trim()) {
+          log("Zone vide : colle dans la zone (Cmd+V) puis clique.");
+          areaEl.focus();
           return;
         }
-        try {
-          const fn = new Function('api', src);
-          const result = fn({
-            log,
-            emit,
-            saveState(key, val) {
-              localStorage.setItem(`${STORAGE_STATE}:${key}`, JSON.stringify(val));
-            },
-            loadState(key) {
-              const raw = localStorage.getItem(`${STORAGE_STATE}:${key}`);
-              return raw ? JSON.parse(raw) : null;
-            }
-          });
-          log(`Exécution OK${result !== undefined ? ' -> ' + String(result) : ''}`);
-          emit('exec:ok', { result: result ?? null });
-        } catch (err) {
-          const msg = err && err.message ? err.message : String(err);
-          log(`Erreur exécution : ${msg}`);
-          emit('exec:err', { error: msg });
-        }
+        localStorage.setItem(STORAGE_SCRIPT, payload);
+        await runCode(payload);
       }
 
       function saveLocal() {
         localStorage.setItem(STORAGE_SCRIPT, areaEl.value);
-        log('Sauvegarde locale effectuée.');
-        emit('saved', { bytes: areaEl.value.length });
+        log("Sauvegarde locale effectuée.");
       }
 
       function exportJson() {
         const payload = {
           exported_at: new Date().toISOString(),
-          origin: location.origin || 'file://',
+          lang,
           script: areaEl.value,
           state_keys: Object.keys(localStorage).filter((k) => k.startsWith(STORAGE_STATE))
         };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'multitool-export.json';
-        a.click();
+        const a = document.createElement("a");
+        a.href = url; a.download = "multitool-zoe-export.json"; a.click();
         URL.revokeObjectURL(url);
-        log('Export JSON généré.');
+        log("Export JSON généré.");
       }
 
       async function purgeCaches() {
         let count = 0;
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          for (const k of keys) {
+        if ("caches" in window) {
+          for (const k of await caches.keys()) {
             if (await caches.delete(k)) count++;
           }
         }
-        if ('serviceWorker' in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          for (const r of regs) await r.unregister();
+        if ("serviceWorker" in navigator) {
+          for (const r of await navigator.serviceWorker.getRegistrations()) {
+            await r.unregister();
+          }
         }
-        log(`Purge effectuée : ${count} cache(s) supprimé(s), SW désenregistrés.`);
-        emit('purged', { cachesDeleted: count });
+        log(`Purge : ${count} cache(s) supprimé(s), SW désenregistrés.`);
       }
 
-      // Restauration locale
+      document.querySelectorAll("[data-theme]").forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.theme)));
+      document.querySelectorAll(".mt-tab").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+      document.getElementById("mt-run").addEventListener("click", () => runCode(areaEl.value));
+      document.getElementById("mt-paste-run").addEventListener("click", pasteAndRun);
+      document.getElementById("mt-save").addEventListener("click", saveLocal);
+      document.getElementById("mt-export").addEventListener("click", exportJson);
+      document.getElementById("mt-sha").addEventListener("click", checkSha);
+      document.getElementById("mt-purge").addEventListener("click", purgeCaches);
+      document.getElementById("mt-clear").addEventListener("click", () => { consoleEl.textContent = ""; });
+
+      window.addEventListener("message", (ev) => {
+        const d = ev?.data;
+        if (!d || typeof d !== "object" || d.source === "multitool-zoe") return;
+        if (d.type === "mt:exec") runCode(d.code);
+        else if (d.type === "mt:sha") checkSha();
+        else if (d.type === "mt:purge") purgeCaches();
+      });
+
+      window.MultitoolZoe = { runCode, pasteAndRun, checkSha, purgeCaches, saveLocal, exportJson, log };
+
+      if (isHeadless) document.body.style.display = "none";
+      if (modeEl) modeEl.textContent = isHeadless ? "headless" : (isEmbed ? "embed" : "standalone");
+
       const saved = localStorage.getItem(STORAGE_SCRIPT);
       if (saved) areaEl.value = saved;
-
-      // Événements UI
-      document.getElementById('mt-paste-run').addEventListener('click', async () => {
-        try {
-          const txt = await navigator.clipboard.readText();
-          areaEl.value = txt;
-          runCode(txt);
-        } catch (err) {
-          log(`Presse-papiers refusé : ${err && err.message ? err.message : err}`);
-        }
-      });
-      document.getElementById('mt-exec').addEventListener('click', () => runCode(areaEl.value));
-      document.getElementById('mt-save').addEventListener('click', saveLocal);
-      document.getElementById('mt-export').addEventListener('click', exportJson);
-      document.getElementById('mt-check-sha').addEventListener('click', checkSha);
-      document.getElementById('mt-purge').addEventListener('click', purgeCaches);
-      document.getElementById('mt-clear').addEventListener('click', () => {
-        if (consoleEl) consoleEl.textContent = '';
-      });
-
-      // PWA install prompt optionnel (sans auto-enregistrement SW imposé)
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        if (installBtn) installBtn.hidden = false;
-      });
-      if (installBtn) {
-        installBtn.addEventListener('click', async () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          const choice = await deferredPrompt.userChoice;
-          log(`Installation PWA : ${choice.outcome}`);
-          deferredPrompt = null;
-          installBtn.hidden = true;
-        });
-      }
-
-      // Protocole postMessage pour intégration invisible
-      window.addEventListener('message', (ev) => {
-        const d = ev && ev.data;
-        if (!d || typeof d !== 'object' || d.source === 'multitool-core') return;
-        if (d.type === 'mt:exec') runCode(d.code);
-        else if (d.type === 'mt:sha') checkSha();
-        else if (d.type === 'mt:purge') purgeCaches();
-        else if (d.type === 'mt:save') {
-          if (typeof d.code === 'string') areaEl.value = d.code;
-          saveLocal();
-        }
-      });
-
-      // API globale minimale pour hôte same-origin
-      window.MultitoolCore = { runCode, checkSha, purgeCaches, saveLocal, exportJson, log };
-
-      if (isEmbed) {
-        emit('ready', { headless: isHeadless });
-      }
+      applyTheme(theme);
+      applyLang(lang);
+      if (isEmbed) emit("ready", { headless: isHeadless });
     })();
-  function zoeFormatLogVal(val) {
-  if (val === undefined) return "undefined";
-  if (val === null) return "null";
-  if (val instanceof Error) return val.name + ": " + val.message + (val.stack ? "\n" + val.stack : "");
-  if (typeof val === "object") {
-    try { return JSON.stringify(val, null, 2); } catch (_) { return String(val); }
-  }
-  return String(val);
-}
-async function zoePasteAndRun(textarea, runFn, logFn) {
-  const safeLog = (msg) => {
-    try { if (typeof logFn === "function") logFn(msg); } catch (_) {}
-  };
-  let text = "";
-  if (textarea && typeof text === "string" && text.trim().length > 0) {
-    textarea.value = text;
-    textarea.dispatchEvent(new Event("input", { bubbles: true }));
-    safeLog("Collé (" + text.length + " car.).");
-  }
-  if (typeof runFn !== "function") {
-    safeLog("Erreur : fonction d'exécution introuvable.");
-    return;
-  }
-  try {
-    const res = await runFn(textarea ? textarea.value : "");
-    const formatted = (typeof zoeFormatLogVal === "function")
-      ? zoeFormatLogVal(res)
-      : (typeof res === "object" ? JSON.stringify(res, null, 2) : String(res));
-    safeLog("Résultat : " + formatted);
-  } catch (err) {
-    const detail = (typeof zoeFormatLogVal === "function")
-      ? zoeFormatLogVal(err)
-      : ((err && err.stack) ? err.stack : String(err));
-    safeLog("Erreur exécution : " + detail);
-  }
-}
-</script>
+  </script>
+<script>
+  /* ZOE_DETECT_GUARD_V3 */
+  (() => {
+    const area = document.getElementById("mt-script");
+    const runBtn = document.getElementById("mt-run");
+    const consoleEl = document.getElementById("mt-console");
+    if (!area || !runBtn || !consoleEl) return;
 
-<script id="zoe-run-direct-hook">
-(() => {
-  const bind = () => {
-    const btns = [...document.querySelectorAll("button")];
-    const btn = btns.find(b => /coller.*ex/i.test((b.textContent || "").trim()));
-    const runBtn = btns.find(b => /ex[ée]cuter\s*zone/i.test((b.textContent || "").trim()));
-    const ta = document.querySelector("textarea");
-    if (!btn || btn.dataset.zoeDirectWired) return;
-    btn.dataset.zoeDirectWired = "1";
-    btn.removeAttribute("title");
-    btn.addEventListener("click", (ev) => {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      if (ta) ta.focus();
-      if (typeof window.runZone === "function") {
-        window.runZone();
-      } else if (runBtn) {
-        runBtn.click();
+    let manualLang = null;
+    let lastValue = area.value;
+
+    function logGuard(msg) {
+      const ts = new Date().toLocaleTimeString("fr-FR");
+      consoleEl.textContent += `\n[${ts}] [detect] ${msg}`;
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    function getActiveTab() {
+      return document.querySelector(".mt-tab.active")?.dataset?.lang || "js";
+    }
+
+    function detectKind(raw, activeTab) {
+      const s = String(raw || "").trim();
+      if (!s) return { kind: "empty", reason: "vide" };
+
+      const shSignals = [
+        /^#!\s*\/bin\/(zsh|bash|sh)\b/m,
+        /\bsetopt\s+/,
+        /<<\s*['"]?[A-Z0-9_]+['"]?/,
+        /\b(launchctl|brew|open -a|shasum|curl|launchd|lsof|chflags)\b/,
+        /\bgit\s+(-C\s+\S+\s+)?(status|diff|commit|push|pull|add)\b/,
+        /\b(rm\s+-rf|mkdir\s+-p|chmod\s+\+x|cat\s+>)\b/
+      ];
+      if (activeTab === "zsh") {
+        shSignals.push(/^\s*echo\b/m);
       }
-    }, true);
-  };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
-  else bind();
-})();
-</script>
-<script id="zoe-dual-runner">
-(() => {
-  const ZSH_RE = /^\s*(BUILD=|git\b|grep\b|sed\b|awk\b|cat\b|ls\b|curl\b|python3?\b|for\s+\w+\s+in\b|echo\s|rm\b|mv\b|cp\b|mkdir\b|chmod\b|lsof\b)/m;
-  const logBox = () => [...document.querySelectorAll("pre, div, section")].find(
-    el => el.children.length === 0 && /(prêt\.|zone vide|exécution|erreur)/i.test((el.textContent || "").slice(0, 120))
-  );
-  const appendLog = (msg) => {
-    const el = logBox();
-    if (!el) return;
-    const t = new Date().toTimeString().slice(0, 8);
-    el.textContent = (el.textContent ? el.textContent + "\n" : "") + "[" + t + "] " + msg;
-  };
-  const intercept = async (ev) => {
-    const ta = document.querySelector("textarea");
-    const code = (ta && ta.value) || "";
-    if (!ZSH_RE.test(code)) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    ev.stopImmediatePropagation();
-    let copied = false;
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(code);
-        copied = true;
-      }
-    } catch (_) {}
-    appendLog(copied
-      ? "zsh -> presse-papiers OK (colle dans Terminal)."
-      : "zsh détecté -> copie manuelle dans Terminal (pas de shell dans Safari)."
-    );
-  };
-  const attach = () => {
-    document.querySelectorAll("button").forEach((b) => {
-      const txt = (b.textContent || "").trim();
-      if (/ex[ée]cuter\s*zone|coller\s*&\s*ex/i.test(txt) && !b.dataset.zoeZshGuard) {
-        b.dataset.zoeZshGuard = "1";
-        b.addEventListener("click", intercept, true);
-        b.addEventListener("pointerdown", (e) => {
-          const ta = document.querySelector("textarea");
-          if (ta && ZSH_RE.test(ta.value || "")) e.stopImmediatePropagation();
-        }, true);
+
+      const jsSignals = [
+        /\b(return|document|window|localStorage|sessionStorage|navigator|fetch)\b/,
+        /\b(const|let|var)\s+[A-Za-z_$][\w$]*\s*=/,
+        /\basync\s+function\b|\bnew\s+Function\b|=>/,
+        /\bconsole\.(log|warn|error)\b/
+      ];
+
+      const shScore = shSignals.reduce((n, rx) => n + (rx.test(s) ? 1 : 0), 0);
+      const jsScore = jsSignals.reduce((n, rx) => n + (rx.test(s) ? 1 : 0), 0);
+
+      if (shScore >= 1 && jsScore === 0) return { kind: "zsh", reason: `shell(${shScore})` };
+      if (jsScore >= 1 && shScore === 0) return { kind: "js", reason: `js(${jsScore})` };
+      if (shScore > 0 && jsScore > 0) return { kind: "ambiguous", reason: `mixte sh=${shScore}/js=${jsScore}` };
+      return { kind: "ambiguous", reason: "aucun marqueur fort" };
+    }
+
+    function syncTab(kind) {
+      const tab = document.querySelector(`.mt-tab[data-lang="${kind}"]`);
+      if (tab) tab.click();
+    }
+
+    document.querySelectorAll(".mt-tab[data-lang]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        manualLang = tab.dataset.lang || null;
+      });
+    });
+
+    area.addEventListener("input", () => {
+      if (area.value !== lastValue) {
+        manualLang = null;
+        lastValue = area.value;
       }
     });
-  };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attach);
-  else attach();
-  new MutationObserver(attach).observe(document.documentElement, { childList: true, subtree: true });
-})();
+
+    area.addEventListener("paste", () => {
+      manualLang = null;
+      setTimeout(() => {
+        lastValue = area.value;
+        const activeTab = getActiveTab();
+        const d = detectKind(area.value, activeTab);
+        if (d.kind === "zsh" || d.kind === "js") {
+          syncTab(d.kind);
+          logGuard(`collage détecté -> ${d.kind} (${d.reason})`);
+        } else if (d.kind === "ambiguous") {
+          logGuard(`collage ambigu (${d.reason}) : onglet conservé, vérifie avant Exécuter.`);
+        }
+      }, 0);
+    });
+
+    runBtn.addEventListener("click", (e) => {
+      const activeTab = getActiveTab();
+      if (manualLang === activeTab) return;
+
+      const d = detectKind(area.value, activeTab);
+      if (d.kind === "zsh" || d.kind === "js") {
+        if (d.kind !== activeTab) {
+          syncTab(d.kind);
+          logGuard(`bascule auto ${activeTab} -> ${d.kind} (${d.reason})`);
+        }
+        return;
+      }
+      if (d.kind === "ambiguous") {
+        e.stopImmediatePropagation();
+        logGuard(`ambigu (${d.reason}) : clique sur ${activeTab} pour confirmer l'exécution.`);
+      }
+    }, true);
+  })();
 </script>
 </body>
 </html>
